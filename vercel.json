@@ -1,5 +1,4 @@
 {
-  "version": 2,
   "cleanUrls": true,
   "trailingSlash": false,
   "headers": [
@@ -11,16 +10,6 @@
           "value": "*"
         }
       ]
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/challenges/numerical-odyssey",
-      "destination": "/challenges/numerical-odyssey/index.html"
-    },
-    {
-      "source": "/admin",
-      "destination": "/admin/index.html"
     }
   ]
 }
