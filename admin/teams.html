@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CoD Season 3 — Manajemen Kelompok & Roster Undangan</title>
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="../assets/css/design-tokens.css">
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <style>
+    .mode-toggle-card {
+      background: rgba(15, 20, 31, 0.95);
+      border: 1px solid var(--border-gold);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    .participant-checkbox-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+      max-height: 400px;
+      overflow-y: auto;
+      padding: 10px;
+      background: rgba(0,0,0,0.5);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+    }
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(30, 41, 59, 0.6);
+      padding: 8px 12px;
+      border-radius: 4px;
+      border: 1px solid rgba(255,255,255,0.05);
+      cursor: pointer;
+    }
+    .checkbox-item:hover {
+      border-color: var(--metallic-gold);
+      background: rgba(234, 179, 8, 0.1);
+    }
+    .team-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ADMIN GRID LAYOUT -->
+  <div class="admin-layout">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-brand" style="display: flex; align-items: center; gap: 10px; padding: 15px 20px; border-bottom: 1px solid var(--border-subtle);">
+        <img src="../assets/images/logo_landscape.png" alt="CoD Logo" style="height: 32px; width: auto; object-fit: contain; filter: drop-shadow(0 0 8px rgba(229,9,20,0.6));">
+        <div>
+          <span class="sidebar-logo" style="font-size: 15px; font-weight: 800; display: block; line-height: 1;">Season 3 Admin</span>
+          <span class="sidebar-subtitle" style="font-size: 11px; color: var(--text-secondary);">Control Center</span>
+        </div>
+      </div>
+      <nav class="nav-menu">
+        <button class="nav-btn" onclick="location.href='dashboard.html'">Monitor Realtime</button>
+        <button class="nav-btn" onclick="location.href='questions.html'">Babak 1 (4 Pilar)</button>
+        <button class="nav-btn" onclick="location.href='challenges.html'">🎮 Game & Kunci Jawaban</button>
+        <button class="nav-btn active" onclick="location.href='teams.html'">👥 Kelompok & Invite</button>
+        <button class="nav-btn" onclick="location.href='bracket-manager.html'">🏆 Bracket & Eliminasi</button>
+        <button class="nav-btn" onclick="location.href='participants.html'">Daftar Peserta</button>
+        <button class="nav-btn" onclick="location.href='results.html'">Hasil & Ranking</button>
+        <button class="nav-btn" onclick="location.href='cast-reveal.html'">Cast Reveal</button>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="btn btn-secondary" style="width: 100%;" id="btn-logout">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="admin-main">
+      <header class="admin-header">
+        <div class="admin-title">
+          <h1>Manajemen Kelompok & Undangan Peserta</h1>
+          <p>Atur tipe kompetisi (Individu vs Kelompok), buat tim kelompok, dan tentukan peserta yang berhak bertanding</p>
+        </div>
+      </header>
+
+      <!-- CHALLENGE SELECTOR & MODE TOGGLE -->
+      <section class="mode-toggle-card">
+        <div style="flex: 1; min-width: 250px;">
+          <label style="font-size: 11px; color: var(--text-secondary); display: block; margin-bottom: 4px;">Pilih Challenge Target:</label>
+          <select id="select-active-challenge" class="select-field" style="width: 100%;" onchange="onChallengeSelected()">
+            <option value="">Memuat list challenge...</option>
+          </select>
+        </div>
+
+        <div style="flex: 1; min-width: 220px;">
+          <label style="font-size: 11px; color: var(--text-secondary); display: block; margin-bottom: 4px;">Tipe Kompetisi Game Ini:</label>
+          <select id="select-comp-mode" class="select-field" style="width: 100%;" onchange="updateChallengeMode()">
+            <option value="individual">👤 Mode INDIVIDU (Per Peserta)</option>
+            <option value="team">👥 Mode KELOMPOK / TIM</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- SECTION MODE KELOMPOK (BUILD TEAMS) -->
+      <section id="section-team-mode" class="card animate-fade-in hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+          <h2 style="font-size: 16px; color: var(--metallic-gold); font-family: var(--font-secondary);">
+            👥 DAFTAR KELOMPOK / TIM TERBENTUK
+          </h2>
+          <button class="btn btn-primary" onclick="openCreateTeamModal()">+ Buat Kelompok Baru</button>
+        </div>
+
+        <div class="team-card-grid" id="teams-grid-container">
+          <div style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 40px;">
+            Belum ada kelompok dibuat untuk game ini. Klik "+ Buat Kelompok Baru".
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION MODE INDIVIDU (INVITE ROSTER) -->
+      <section id="section-individual-mode" class="card animate-fade-in">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <h2 style="font-size: 16px; color: var(--metallic-gold); font-family: var(--font-secondary);">
+              👤 UNDANGAN PESERTA INDIVIDU (ROSTER ACTIVE)
+            </h2>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">
+              Centang peserta yang diizinkan untuk memilih namanya dan bertanding pada game ini
+            </p>
+          </div>
+          <button class="btn btn-primary" onclick="saveIndividualInvites()">Simpan Daftar Undangan</button>
+        </div>
+
+        <div class="participant-checkbox-grid" id="individual-roster-grid">
+          <div style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 40px;">
+            Memuat daftar peserta aktif...
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- MODAL CREATE/EDIT TEAM -->
+  <div class="modal-overlay hidden" id="team-modal">
+    <div class="modal card" style="max-width: 600px;">
+      <h3 id="team-modal-title" style="color: var(--metallic-gold); font-family: var(--font-secondary); margin-bottom: 16px;">Buat Kelompok Baru</h3>
+      <form id="team-form" onsubmit="saveTeam(event)">
+        <input type="hidden" id="team-id">
+
+        <div class="form-group" style="margin-bottom: 14px;">
+          <label class="form-label">Nama Kelompok / Tim</label>
+          <input type="text" id="team-name-input" class="input-field" placeholder="contoh: Tim Alpha, Tim Gedung 1 & 2, Tim Merah" required>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 20px;">
+          <label class="form-label">Pilih Angka Peserta Yang Tergabung Dalam Kelompok Ini:</label>
+          <div class="participant-checkbox-grid" id="team-members-checkbox-grid" style="max-height: 250px;">
+            <!-- Populated JS -->
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closeTeamModal()">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Kelompok</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="../assets/js/supabase-client.js"></script>
+  <script>
+    let allChallenges = [];
+    let activeParticipants = [];
+    let currentChallengeId = null;
+
+    async function checkAdminAuth() {
+      try {
+        const { data: { session } } = await db.auth.getSession();
+        if (!session) console.warn('Admin running in test mode.');
+      } catch (e) { console.warn('Auth check note:', e); }
+    }
+    checkAdminAuth();
+
+    document.getElementById('btn-logout').addEventListener('click', async () => {
+      await db.auth.signOut();
+      window.location.href = 'login.html';
+    });
+
+    async function initTeamsPage() {
+      try {
+        // Fetch active surviving participants
+        const { data: pData } = await db.rpc('get_active_challenge_participants');
+        activeParticipants = pData || [];
+
+        // Fetch challenges
+        const { data: chData } = await db.from('challenges').select('*').order('created_at', { ascending: true });
+        allChallenges = chData || [];
+
+        const selectCh = document.getElementById('select-active-challenge');
+        selectCh.innerHTML = '';
+
+        if (!allChallenges.length) {
+          selectCh.innerHTML = '<option value="">Belum ada challenge terdaftar</option>';
+          return;
+        }
+
+        allChallenges.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c.id;
+          opt.textContent = `${c.title} (${c.challenge_code})`;
+          selectCh.appendChild(opt);
+        });
+
+        currentChallengeId = allChallenges[0].id;
+        onChallengeSelected();
+
+      } catch (err) {
+        console.error('Init teams page error:', err);
+        showToast('Gagal memuat data: ' + err.message, 'error');
+      }
+    }
+
+    async function onChallengeSelected() {
+      currentChallengeId = document.getElementById('select-active-challenge').value;
+      if (!currentChallengeId) return;
+
+      const ch = allChallenges.find(x => x.id === currentChallengeId);
+      if (!ch) return;
+
+      document.getElementById('select-comp-mode').value = ch.competition_mode || 'individual';
+
+      if (ch.competition_mode === 'team') {
+        document.getElementById('section-team-mode').classList.remove('hidden');
+        document.getElementById('section-individual-mode').classList.add('hidden');
+        loadTeams();
+      } else {
+        document.getElementById('section-team-mode').classList.add('hidden');
+        document.getElementById('section-individual-mode').classList.remove('hidden');
+        loadIndividualInvites();
+      }
+    }
+
+    async function updateChallengeMode() {
+      const newMode = document.getElementById('select-comp-mode').value;
+      try {
+        const { error } = await db.from('challenges').update({ competition_mode: newMode }).eq('id', currentChallengeId);
+        if (error) throw error;
+
+        // Update local object
+        const ch = allChallenges.find(x => x.id === currentChallengeId);
+        if (ch) ch.competition_mode = newMode;
+
+        showToast(`Tipe kompetisi diubah menjadi ${newMode.toUpperCase()}!`, 'success');
+        onChallengeSelected();
+      } catch (err) {
+        showToast('Gagal ubah mode: ' + err.message, 'error');
+      }
+    }
+
+    // ──────────────────────────────────────────────────────────
+    // MODE KELOMPOK / TEAMS LOGIC
+    // ──────────────────────────────────────────────────────────
+    async function loadTeams() {
+      const container = document.getElementById('teams-grid-container');
+      try {
+        const { data: teamsData, error } = await db.from('teams').select(`
+          id, team_name, created_at,
+          team_members ( participant_id )
+        `).eq('challenge_id', currentChallengeId).order('created_at', { ascending: true });
+
+        if (error) throw error;
+        container.innerHTML = '';
+
+        if (!teamsData || !teamsData.length) {
+          container.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 40px;">Belum ada kelompok dibuat. Klik "+ Buat Kelompok Baru".</div>`;
+          return;
+        }
+
+        teamsData.forEach(t => {
+          const memberIds = (t.team_members || []).map(m => m.participant_id);
+          const memberNames = activeParticipants
+            .filter(p => memberIds.includes(p.id))
+            .map(p => `• ${p.full_name} (${p.building})`);
+
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.style.cssText = 'background: rgba(15, 20, 31, 0.9); border: 1px solid var(--border-gold);';
+
+          card.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+              <h3 style="color: var(--metallic-gold); font-family: var(--font-secondary); font-size: 16px;">👥 ${t.team_name}</h3>
+              <span class="badge badge-numeric" style="font-size: 10px;">${memberIds.length} Anggota</span>
+            </div>
+
+            <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 16px; max-height: 120px; overflow-y: auto;">
+              ${memberNames.length ? memberNames.join('<br>') : '<i style="color:var(--text-muted);">Belum ada anggota dipilih</i>'}
+            </div>
+
+            <div style="display: flex; gap: 8px; justify-content: flex-end; border-top: 1px solid var(--border-subtle); padding-top: 10px;">
+              <button class="btn btn-secondary" style="padding: 4px 10px; font-size: 11px;" onclick="openEditTeamModal('${t.id}', '${t.team_name}', ${JSON.stringify(memberIds)})">✏️ Edit Anggota</button>
+              <button class="btn btn-danger" style="padding: 4px 8px; font-size: 11px; background: transparent; border: 1px solid var(--color-danger);" onclick="deleteTeam('${t.id}', '${t.team_name}')">🗑️</button>
+            </div>
+          `;
+
+          container.appendChild(card);
+        });
+
+      } catch (err) {
+        console.error('Load teams error:', err);
+        showToast('Gagal memuat kelompok: ' + err.message, 'error');
+      }
+    }
+
+    function renderTeamMembersCheckboxGrid(selectedMemberIds = []) {
+      const grid = document.getElementById('team-members-checkbox-grid');
+      grid.innerHTML = '';
+
+      if (!activeParticipants.length) {
+        grid.innerHTML = '<div style="color:var(--text-muted);">Tidak ada peserta aktif tersisa.</div>';
+        return;
+      }
+
+      activeParticipants.forEach(p => {
+        const isChecked = selectedMemberIds.includes(p.id) ? 'checked' : '';
+        const item = document.createElement('label');
+        item.className = 'checkbox-item';
+        item.innerHTML = `
+          <input type="checkbox" class="chk-team-member" value="${p.id}" ${isChecked}>
+          <span style="font-size: 12px; color: #FFF;"><strong>${p.full_name}</strong> <small style="color:var(--text-secondary);">(${p.building})</small></span>
+        `;
+        grid.appendChild(item);
+      });
+    }
+
+    function openCreateTeamModal() {
+      document.getElementById('team-modal-title').textContent = 'Buat Kelompok Baru';
+      document.getElementById('team-id').value = '';
+      document.getElementById('team-name-input').value = '';
+      renderTeamMembersCheckboxGrid([]);
+
+      const modal = document.getElementById('team-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('active');
+    }
+
+    function openEditTeamModal(teamId, teamName, memberIds) {
+      document.getElementById('team-modal-title').textContent = 'Edit Kelompok & Anggota';
+      document.getElementById('team-id').value = teamId;
+      document.getElementById('team-name-input').value = teamName;
+      renderTeamMembersCheckboxGrid(memberIds);
+
+      const modal = document.getElementById('team-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('active');
+    }
+
+    function closeTeamModal() {
+      const modal = document.getElementById('team-modal');
+      modal.classList.remove('active');
+      modal.classList.add('hidden');
+    }
+
+    async function saveTeam(e) {
+      e.preventDefault();
+      const teamId = document.getElementById('team-id').value;
+      const teamName = document.getElementById('team-name-input').value.trim();
+
+      const selectedIds = Array.from(document.querySelectorAll('.chk-team-member:checked')).map(el => el.value);
+
+      try {
+        let tId = teamId;
+        if (tId) {
+          const { error } = await db.from('teams').update({ team_name: teamName }).eq('id', tId);
+          if (error) throw error;
+        } else {
+          const { data, error } = await db.from('teams').insert([{ challenge_id: currentChallengeId, team_name: teamName }]).select().single();
+          if (error) throw error;
+          tId = data.id;
+        }
+
+        // Sync members
+        await db.from('team_members').delete().eq('team_id', tId);
+        if (selectedIds.length) {
+          const inserts = selectedIds.map(pid => ({ team_id: tId, participant_id: pid }));
+          await db.from('team_members').insert(inserts);
+        }
+
+        showToast('Kelompok berhasil disimpan!', 'success');
+        closeTeamModal();
+        loadTeams();
+
+      } catch (err) {
+        showToast('Gagal menyimpan kelompok: ' + err.message, 'error');
+      }
+    }
+
+    async function deleteTeam(teamId, teamName) {
+      if (!confirm(`Hapus kelompok "${teamName}"?`)) return;
+      try {
+        const { error } = await db.from('teams').delete().eq('id', teamId);
+        if (error) throw error;
+        showToast('Kelompok berhasil dihapus!', 'success');
+        loadTeams();
+      } catch (err) {
+        showToast('Gagal menghapus kelompok: ' + err.message, 'error');
+      }
+    }
+
+    // ──────────────────────────────────────────────────────────
+    // MODE INDIVIDU / INVITE LOGIC
+    // ──────────────────────────────────────────────────────────
+    async function loadIndividualInvites() {
+      const grid = document.getElementById('individual-roster-grid');
+      try {
+        const { data: invites } = await db.from('challenge_invites').select('participant_id').eq('challenge_id', currentChallengeId);
+        const invitedIds = (invites || []).map(i => i.participant_id);
+
+        grid.innerHTML = '';
+        if (!activeParticipants.length) {
+          grid.innerHTML = '<div style="color:var(--text-muted);">Tidak ada peserta aktif tersisa.</div>';
+          return;
+        }
+
+        activeParticipants.forEach(p => {
+          const isChecked = (!invitedIds.length || invitedIds.includes(p.id)) ? 'checked' : '';
+          const item = document.createElement('label');
+          item.className = 'checkbox-item';
+          item.innerHTML = `
+            <input type="checkbox" class="chk-indiv-invite" value="${p.id}" ${isChecked}>
+            <span style="font-size: 12px; color: #FFF;"><strong>${p.full_name}</strong> <small style="color:var(--text-secondary);">(${p.building})</small></span>
+          `;
+          grid.appendChild(item);
+        });
+
+      } catch (err) {
+        console.error('Load invites error:', err);
+      }
+    }
+
+    async function saveIndividualInvites() {
+      const selectedIds = Array.from(document.querySelectorAll('.chk-indiv-invite:checked')).map(el => el.value);
+
+      try {
+        await db.from('challenge_invites').delete().eq('challenge_id', currentChallengeId);
+        if (selectedIds.length) {
+          const inserts = selectedIds.map(pid => ({ challenge_id: currentChallengeId, participant_id: pid }));
+          await db.from('challenge_invites').insert(inserts);
+        }
+
+        showToast('Daftar undangan peserta berhasil disimpan!', 'success');
+      } catch (err) {
+        showToast('Gagal menyimpan undangan: ' + err.message, 'error');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initTeamsPage);
+  </script>
+</body>
+</html>

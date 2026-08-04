@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CoD Season 3 — Dashboard Admin</title>
+  <meta name="description" content="Dashboard real-time monitor">
+  
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="../assets/css/design-tokens.css">
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body>
+
+  <!-- ADMIN GRID LAYOUT -->
+  <div class="admin-layout">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-brand" style="display: flex; align-items: center; gap: 10px; padding: 15px;">
+        <img src="../assets/images/logo_landscape.png" alt="CoD Logo" style="height: 32px; width: auto; object-fit: contain; filter: drop-shadow(0 0 8px rgba(229,9,20,0.6));">
+        <div>
+          <span class="sidebar-logo" style="font-size: 15px; font-weight: 800; display: block; line-height: 1;">Season 3 Admin</span>
+          <span class="sidebar-subtitle" style="font-size: 11px; color: var(--text-secondary);">Control Center</span>
+        </div>
+      </div>
+      <nav class="nav-menu">
+        <button class="nav-btn active" onclick="location.href='dashboard.html'">Monitor Realtime</button>
+        <button class="nav-btn" onclick="location.href='questions.html'">Babak 1 (4 Pilar)</button>
+        <button class="nav-btn" onclick="location.href='challenges.html'">🎮 Game & Kunci Jawaban</button>
+        <button class="nav-btn" onclick="location.href='teams.html'">👥 Kelompok & Invite</button>
+        <button class="nav-btn" onclick="location.href='bracket-manager.html'">🏆 Bracket & Eliminasi</button>
+        <button class="nav-btn" onclick="location.href='participants.html'">Daftar Peserta</button>
+        <button class="nav-btn" onclick="location.href='results.html'">Hasil & Ranking</button>
+        <button class="nav-btn" onclick="location.href='cast-reveal.html'">Cast Reveal</button>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="btn btn-secondary" style="width: 100%;" id="btn-logout">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="admin-main">
+      <header class="admin-header">
+        <div class="admin-title">
+          <h1>Monitor Real-Time</h1>
+          <p>Memantau aktivitas ujian peserta secara langsung</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button class="btn btn-secondary" onclick="loadDashboardData()">Refresh Data</button>
+          <div style="background-color: var(--bg-surface); border: 1px solid var(--border-subtle); padding: 8px 12px; border-radius: var(--radius-md); font-size: var(--text-xs); color: var(--color-success-text); display: flex; align-items: center; gap: 5px;">
+            <span style="width: 8px; height: 8px; border-radius: 50%; background-color: var(--color-success-text); display: inline-block;"></span> Live Sync Active
+          </div>
+        </div>
+      </header>
+
+      <!-- STAT CARDS -->
+      <section class="stats-grid">
+        <div class="stat-card stat-success">
+          <span class="stat-label">Total Terdaftar</span>
+          <span class="stat-value" id="stat-total-registered">0</span>
+          <span class="stat-desc">Peserta teregistrasi di database</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Sedang Ujian</span>
+          <span class="stat-value" id="stat-active-exam">0</span>
+          <span class="stat-desc">Peserta aktif mengerjakan soal</span>
+        </div>
+        <div class="stat-card stat-gold">
+          <span class="stat-label">Selesai Ujian</span>
+          <span class="stat-value" id="stat-completed-exam">0</span>
+          <span class="stat-desc">Peserta sudah mengirim lembar jawab</span>
+        </div>
+        <div class="stat-card stat-danger">
+          <span class="stat-label">Pelanggaran Tab</span>
+          <span class="stat-value" id="stat-tab-switches">0</span>
+          <span class="stat-desc">Total kecurangan tab-switching</span>
+        </div>
+      </section>
+
+      <!-- PENGATURAN WAKTU & GERBANG SELEKSI -->
+      <section class="card" style="margin-bottom: var(--space-6); border: 1px solid var(--border-gold); background: linear-gradient(180deg, rgba(15, 20, 31, 0.9) 0%, rgba(7, 9, 14, 0.95) 100%);">
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+          
+          <!-- GERBANG STATUS TOGGLES -->
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 16px;">
+            <div>
+              <h2 style="font-size: var(--text-md); font-family: var(--font-secondary); color: var(--metallic-gold); margin-bottom: 4px; text-transform: uppercase;">
+                🛡️ KONTROL STATUS GERBANG AKSES
+              </h2>
+              <p style="font-size: var(--text-xs); color: var(--text-secondary);">
+                Buka atau tutup akses Pendaftaran Peserta dan Gerbang Ujian secara real-time.
+              </p>
+            </div>
+            
+            <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+              <!-- Registration Gate -->
+              <div style="display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.4); padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border-subtle);">
+                <span style="font-size: 12px; font-weight: bold; color: #FFF;">Gerbang Pendaftaran:</span>
+                <button id="gate-reg-btn" class="btn" style="padding: 6px 14px; font-size: 11px; font-weight: bold;" onclick="toggleGate('registration_open')">
+                  Memuat...
+                </button>
+              </div>
+
+              <!-- Exam Gate -->
+              <div style="display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.4); padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border-subtle);">
+                <span style="font-size: 12px; font-weight: bold; color: #FFF;">Gerbang Ujian:</span>
+                <button id="gate-exam-btn" class="btn" style="padding: 6px 14px; font-size: 11px; font-weight: bold;" onclick="toggleGate('exam_open')">
+                  Memuat...
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- COUNTDOWN TIMER PICKER -->
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+            <div>
+              <h2 style="font-size: var(--text-sm); font-family: var(--font-secondary); color: var(--metallic-gold); margin-bottom: 4px; text-transform: uppercase;">
+                ⏳ TIMER WAKTU GERBANG SELEKSI UJIAN
+              </h2>
+              <p style="font-size: var(--text-xs); color: var(--text-secondary);">
+                Timer countdown di beranda utama akan menghitung mundur menuju jam pelaksanaan ini.
+              </p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+              <input type="datetime-local" id="admin-exam-datetime" class="form-control" style="background: rgba(0,0,0,0.5); color: #fff; border: 1px solid var(--border-gold); padding: 8px 14px; border-radius: 8px; font-family: var(--font-secondary); font-size: 13px;">
+              <button id="save-exam-datetime-btn" class="btn btn-primary" style="padding: 10px 20px; font-family: var(--font-secondary); font-size: 13px; text-transform: uppercase;">
+                Simpan Waktu Ujian
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- LAYOUT DETAIL: LIVE SESSIONS TABLE -->
+      <section class="card">
+        <h2 style="font-size: var(--text-lg); margin-bottom: var(--space-4);">Aktivitas Sesi Ujian</h2>
+        
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Nama Peserta</th>
+                <th>NIM</th>
+                <th>Asrama</th>
+                <th>Sesi Status</th>
+                <th>Progress (M | S | N | L)</th>
+                <th>Pindah Tab (Cheat)</th>
+                <th>Waktu Mulai</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="live-sessions-tbody">
+              <tr>
+                <td colspan="8" style="text-align: center; color: var(--text-muted);">Memuat daftar aktivitas...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="../assets/js/supabase-client.js"></script>
+  <script src="../assets/js/admin-dashboard.js"></script>
+  
+  <script>
+    // Security check
+    async function checkAdminAuth() {
+      const { data: { session } } = await db.auth.getSession();
+      if (!session) {
+        window.location.href = 'login.html';
+      }
+    }
+    checkAdminAuth();
+
+    // Sign out logic
+    document.getElementById('btn-logout').addEventListener('click', async () => {
+      await db.auth.signOut();
+      window.location.href = 'login.html';
+    });
+  </script>
+</body>
+</html>

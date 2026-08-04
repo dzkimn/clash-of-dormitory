@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CoD Season 3 — Lobby Ujian</title>
+  <meta name="description" content="Lobby Ujian Clash of Dormitory Season 3">
+  
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="../assets/css/design-tokens.css">
+  <link rel="stylesheet" href="../assets/css/main.css">
+  
+  <style>
+    .lobby-container {
+      max-width: 650px;
+      margin: var(--space-12) auto;
+      padding: 0 var(--space-4);
+    }
+    
+    .lobby-header {
+      text-align: center;
+      margin-bottom: var(--space-8);
+    }
+    
+    .lobby-header h1 {
+      font-size: var(--text-3xl);
+    }
+    
+    .lobby-header p {
+      color: var(--text-secondary);
+      font-size: var(--text-sm);
+    }
+    
+    .briefing-card {
+      margin-top: var(--space-6);
+      animation: fadeIn 0.4s var(--transition-spring);
+    }
+    
+    .briefing-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      margin: var(--space-5) 0;
+      padding-left: var(--space-5);
+    }
+    
+    .briefing-list li {
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+      line-height: var(--leading-relaxed);
+    }
+    
+    .briefing-list li strong {
+      color: var(--text-primary);
+    }
+    
+    .participant-profile {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      padding: var(--space-4);
+      background-color: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      margin-bottom: var(--space-5);
+    }
+    
+    .profile-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--gold);
+      background-color: var(--bg-elevated);
+    }
+    
+    .profile-details h3 {
+      font-size: var(--text-base);
+      font-weight: var(--fw-bold);
+    }
+    
+    .profile-details p {
+      font-size: var(--text-xs);
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="lobby-container">
+    <div class="lobby-header animate-fade-in" style="text-align: center;">
+      <img src="../assets/images/logo_landscape.png" alt="CoD Logo" style="max-width: 220px; height: auto; margin: 0 auto 12px; display: block; filter: drop-shadow(0 0 18px rgba(229, 9, 20, 0.7));">
+      <h1>Lobby <span class="text-gradient">Ujian</span></h1>
+      <p>Clash of Dormitory Season 3 — Seleksi Asrama</p>
+    </div>
+
+    <!-- TOKEN ACCESS LOGIN -->
+    <div class="card animate-fade-in" style="animation-delay: 0.1s" id="login-card">
+      <form id="token-login-form">
+        <div class="form-group">
+          <label for="exam-token" class="form-label">Masukkan Token Ujian</label>
+          <input type="text" id="exam-token" class="input-field" placeholder="Contoh: d290f1ee-6c54-4b01-90e6-d701748f0851" required>
+        </div>
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: var(--space-2);" id="btn-login">
+          Masuk Lobby
+        </button>
+      </form>
+    </div>
+
+    <!-- BRIEFING & RULES (HIDDEN BY DEFAULT) -->
+    <div class="card briefing-card hidden" id="briefing-card">
+      <div class="participant-profile">
+        <img class="profile-avatar" id="p-avatar" src="" alt="Foto Profil">
+        <div class="profile-details">
+          <h3 id="p-name">Muhammad Fauzan</h3>
+          <p id="p-info">NIM: 1201203401 • Gedung 3 • Teknik Informatika</p>
+        </div>
+      </div>
+
+      <h2 style="font-size: var(--text-lg); border-bottom: 1px solid var(--border-subtle); padding-bottom: var(--space-2);">Instruksi & Tata Tertib Ujian</h2>
+      
+      <ul class="briefing-list">
+        <li>Ujian terdiri dari <strong>200 Soal</strong> yang terbagi ke dalam 4 bidang utama secara berurutan: 
+          <span style="color:var(--color-memory); font-weight:bold;">Memory</span> (50 soal), 
+          <span style="color:var(--color-spatial); font-weight:bold;">Spatial</span> (50 soal), 
+          <span style="color:var(--color-numeric); font-weight:bold;">Numeric</span> (50 soal), dan 
+          <span style="color:var(--color-logic); font-weight:bold;">Logic</span> (50 soal).
+        </li>
+        <li>Waktu pengerjaan global adalah <strong>3 Jam (180 Menit)</strong>. Waktu terus berjalan saat Anda berada di luar soal atau saat jeda bidang.</li>
+        <li>Terdapat jeda istirahat <strong>5 Menit</strong> di setiap pergantian bidang soal. Anda dapat melewati jeda ini jika ingin langsung melanjutkan pengerjaan.</li>
+        <li>
+          <strong>SISTEM DETEKSI ANTI-CURANG</strong>: Pemindahan tab browser (tab-switching) atau keluar dari jendela ujian akan dideteksi secara otomatis, dicatat ke dalam log server, dan dapat mengakibatkan <strong>diskualifikasi langsung</strong>.
+        </li>
+        <li>Aksi klik kanan, salin (copy), potong (cut), dan tempel (paste) dinonaktifkan di halaman ujian.</li>
+        <li>Jawaban Anda tersimpan otomatis ke database setiap kali Anda memilih pilihan jawaban.</li>
+      </ul>
+
+      <div style="background-color: rgba(245, 166, 35, 0.08); border: 1px solid rgba(245, 166, 35, 0.3); border-radius: var(--radius-md); padding: var(--space-4); margin-bottom: var(--space-5);">
+        <p style="font-size: var(--text-xs); color: var(--gold); line-height: 1.4; text-align: center;">
+          ⚠️ Dengan mengklik tombol <strong>Mulai Ujian</strong> di bawah, Anda menyetujui semua tata tertib di atas dan siap menanggung risiko diskualifikasi jika melakukan pelanggaran kecurangan.
+        </p>
+      </div>
+
+      <div style="display: flex; gap: var(--space-3);">
+        <button class="btn btn-secondary" onclick="window.location.reload()" style="flex: 1;">Keluar</button>
+        <button class="btn btn-primary" id="btn-start" style="flex: 2;">Mulai Ujian</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="../assets/js/supabase-client.js"></script>
+  
+  <script>
+    let activeParticipant = null;
+
+    const loginForm = document.getElementById('token-login-form');
+    const btnLogin = document.getElementById('btn-login');
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const token = document.getElementById('exam-token').value.trim();
+      
+      btnLogin.disabled = true;
+      btnLogin.textContent = 'Memverifikasi...';
+
+      try {
+        // 1. Fetch participant info using token
+        const participant = await loginWithToken(token);
+        
+        if (!participant) {
+          showToast('Token tidak valid! Pastikan Anda memasukkan token yang benar.', 'error');
+          btnLogin.disabled = false;
+          btnLogin.textContent = 'Masuk Lobby';
+          return;
+        }
+
+        activeParticipant = participant;
+
+        // 2. Validate participant status
+        if (participant.status === 'submitted') {
+          showToast('Anda sudah mengirimkan ujian ini sebelumnya!', 'error');
+          btnLogin.disabled = false;
+          btnLogin.textContent = 'Masuk Lobby';
+          return;
+        }
+
+        if (participant.status === 'disqualified') {
+          showToast('Anda didiskualifikasi dari ujian seleksi ini.', 'error');
+          btnLogin.disabled = false;
+          btnLogin.textContent = 'Masuk Lobby';
+          return;
+        }
+
+        // 3. Fetch exam config / system settings
+        try {
+          const { data: examGateVal } = await db.rpc('get_system_setting', { p_key: 'exam_open' });
+          if (examGateVal === 'false' || examGateVal === false) {
+            showToast('🛑 GERBANG SELEKSI UJIAN SEDANG DITUTUP OLEH ADMIN!', 'warning');
+            btnLogin.disabled = false;
+            btnLogin.textContent = 'Masuk Lobby';
+            return;
+          }
+        } catch (e) {
+          console.warn('Gate check error:', e);
+        }
+
+        // 4. Update briefing UI details
+        document.getElementById('p-name').textContent = participant.full_name;
+        document.getElementById('p-info').textContent = `NIM: ${participant.nim} • ${participant.building} • ${participant.major}`;
+        if (participant.photo_url) {
+          document.getElementById('p-avatar').src = participant.photo_url;
+        } else {
+          document.getElementById('p-avatar').src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="gray" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+        }
+
+        // Switch card view
+        document.getElementById('login-card').classList.add('hidden');
+        document.getElementById('briefing-card').classList.remove('hidden');
+        showToast('Identitas terverifikasi!', 'success');
+
+      } catch (err) {
+        console.error('Lobby authentication error:', err);
+        showToast('Login gagal: Token salah atau bermasalah.', 'error');
+        btnLogin.disabled = false;
+        btnLogin.textContent = 'Masuk Lobby';
+      }
+    });
+
+    // Start Exam button handler
+    const btnStart = document.getElementById('btn-start');
+    btnStart.addEventListener('click', () => {
+      if (activeParticipant) {
+        // Save to local storage
+        localSave('participant', activeParticipant);
+        
+        // Redirect to exam screen
+        window.location.href = 'session.html';
+      }
+    });
+  </script>
+  <script src="../assets/js/ember-particles.js"></script>
+</body>
+</html>

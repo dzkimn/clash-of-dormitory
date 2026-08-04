@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CoD Season 3 — Manajemen Peserta</title>
+  
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="../assets/css/design-tokens.css">
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <style>
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ADMIN GRID LAYOUT -->
+  <div class="admin-layout">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="sidebar-logo">CoD S3 Admin</span>
+        <span class="sidebar-subtitle">Control Center</span>
+      </div>
+      <nav class="nav-menu">
+        <button class="nav-btn" onclick="location.href='dashboard.html'">Monitor Realtime</button>
+        <button class="nav-btn" onclick="location.href='questions.html'">Babak 1 (4 Pilar)</button>
+        <button class="nav-btn" onclick="location.href='challenges.html'">🎮 Game & Kunci Jawaban</button>
+        <button class="nav-btn" onclick="location.href='bracket-manager.html'">🏆 Bracket & Eliminasi</button>
+        <button class="nav-btn active" onclick="location.href='participants.html'">Daftar Peserta</button>
+        <button class="nav-btn" onclick="location.href='results.html'">Hasil & Ranking</button>
+        <button class="nav-btn" onclick="location.href='cast-reveal.html'">Cast Reveal</button>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="btn btn-secondary" style="width: 100%;" id="btn-logout">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="admin-main">
+      <header class="admin-header">
+        <div class="admin-title">
+          <h1>Manajemen Peserta & Konfigurasi</h1>
+          <p>Kelola konfigurasi sistem global dan kelayakan peserta ujian</p>
+        </div>
+        <button class="btn btn-primary" onclick="generateDummyParticipantsData()" style="background: var(--gradient-gold); color: #000; font-weight: bold;">
+          ⚡ Generate Data Dummy Test
+        </button>
+      </header>
+
+      <!-- GLOBAL CONFIGURATION CARD (BROADCAST PENGUMUMAN) -->
+      <section class="card animate-fade-in" style="margin-bottom: var(--space-6);">
+        <h2 style="font-size: var(--text-lg); margin-bottom: var(--space-4); color: var(--gold);">📢 Broadcast Pengumuman Global</h2>
+        <div class="card" style="background-color: var(--bg-base); padding: 15px;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="announcement-text" class="form-label" style="font-weight: bold;">Teks Pengumuman Real-Time (Tampil di Layar Seluruh Peserta)</label>
+            <div style="display: flex; gap: 10px; margin-top: 8px;">
+              <input type="text" id="announcement-text" class="input-field" placeholder="Ketik pengumuman global..." style="height: 40px; font-size: 13px;">
+              <button class="btn btn-primary" onclick="updateAnnouncement()" style="padding: var(--space-2) var(--space-4); font-size: 13px; flex-shrink: 0;">
+                Kirim Broadcast
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PARTICIPANTS LIST -->
+      <section class="card animate-fade-in" style="animation-delay: 0.1s;">
+        <div class="admin-action-bar">
+          <h2 style="font-size: var(--text-lg); margin-bottom: 0;">Daftar Peserta Terdaftar</h2>
+          
+          <div style="display: flex; gap: var(--space-3); flex-wrap: wrap;">
+            <select id="filter-building" class="select-field" style="width: 150px;" onchange="loadParticipants()">
+              <option value="">Semua Gedung</option>
+              <!-- Filled by js -->
+            </select>
+            <select id="filter-status" class="select-field" style="width: 160px;" onchange="loadParticipants()">
+              <option value="">Semua Status</option>
+              <option value="registered">Registered</option>
+              <option value="in_exam">On Exam</option>
+              <option value="submitted">Submitted</option>
+              <option value="disqualified">Disqualified</option>
+            </select>
+            <input type="text" id="search-participants" class="input-field" placeholder="Cari nama/NIM..." style="width: 200px;" oninput="loadParticipants()">
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Foto</th>
+                <th>Nama Peserta</th>
+                <th>NIM & Email</th>
+                <th>Prodi</th>
+                <th>Gedung / Kamar</th>
+                <th>Prestasi (Maks 3)</th>
+                <th>Token Akses</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="participants-tbody">
+              <tr>
+                <td colspan="9" style="text-align: center; color: var(--text-muted);">Memuat daftar peserta...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="../assets/js/supabase-client.js"></script>
+  
+  <script>
+    // Security check
+    async function checkAdminAuth() {
+      const { data: { session } } = await db.auth.getSession();
+      if (!session) {
+        window.location.href = 'login.html';
+      }
+    }
+    checkAdminAuth();
+
+    // Sign out logic
+    document.getElementById('btn-logout').addEventListener('click', async () => {
+      await db.auth.signOut();
+      window.location.href = 'login.html';
+    });
+
+    let currentConfig = null;
+    let allParticipants = [];
+
+    // Populate Gedung
+    const selectGedung = document.getElementById('filter-building');
+    BUILDINGS.forEach(b => {
+      const opt = document.createElement('option');
+      opt.value = b;
+      opt.textContent = b;
+      selectGedung.appendChild(opt);
+    });
+
+    /**
+     * Load Config
+     */
+    async function loadGlobalConfig() {
+      try {
+        const config = await getExamConfig();
+        currentConfig = config;
+        
+        // Update UI Button text
+        const regBtn = document.getElementById('btn-toggle-reg');
+        if (config.registration_open) {
+          regBtn.textContent = 'Pendaftaran: TERBUKA';
+          regBtn.className = 'btn btn-primary';
+        } else {
+          regBtn.textContent = 'Pendaftaran: TERTUTUP';
+          regBtn.className = 'btn btn-secondary';
+        }
+
+        const examBtn = document.getElementById('btn-toggle-exam');
+        if (config.exam_open) {
+          examBtn.textContent = 'Gerbang Ujian: DIBUKA';
+          examBtn.className = 'btn btn-primary';
+        } else {
+          examBtn.textContent = 'Gerbang Ujian: DITUTUP';
+          examBtn.className = 'btn btn-secondary';
+        }
+
+        // Announcement text
+        if (config.announcement) {
+          document.getElementById('announcement-text').value = config.announcement;
+        }
+
+      } catch (err) {
+        console.error('Error fetching global config:', err);
+      }
+    }
+
+    /**
+     * Toggle registration state
+     */
+    async function toggleRegistrationState() {
+      if (!currentConfig) return;
+      
+      const newState = !currentConfig.registration_open;
+      try {
+        const { error } = await db
+          .from('exam_config')
+          .update({ registration_open: newState })
+          .eq('id', 1);
+          
+        if (error) throw error;
+        showToast(`Pendaftaran telah ${newState ? 'DIBUKA' : 'DITUTUP'}!`, 'success');
+        loadGlobalConfig();
+      } catch (err) {
+        showToast('Gagal mengubah status: ' + err.message, 'error');
+      }
+    }
+
+    /**
+     * Toggle exam gate state
+     */
+    async function toggleExamGateState() {
+      if (!currentConfig) return;
+      
+      const newState = !currentConfig.exam_open;
+      try {
+        const { error } = await db
+          .from('exam_config')
+          .update({ exam_open: newState })
+          .eq('id', 1);
+          
+        if (error) throw error;
+        showToast(`Gerbang ujian telah ${newState ? 'DIBUKA' : 'DITUTUP'}!`, 'success');
+        loadGlobalConfig();
+      } catch (err) {
+        showToast('Gagal mengubah status: ' + err.message, 'error');
+      }
+    }
+
+    /**
+     * Update Announcement Text
+     */
+    async function updateAnnouncement() {
+      const text = document.getElementById('announcement-text').value.trim();
+      try {
+        const { error } = await db
+          .from('exam_config')
+          .update({ announcement: text })
+          .eq('id', 1);
+          
+        if (error) throw error;
+        showToast('Pengumuman global berhasil diperbarui!', 'success');
+        loadGlobalConfig();
+      } catch (err) {
+        showToast('Gagal memperbarui pengumuman: ' + err.message, 'error');
+      }
+    }
+
+    /**
+     * Fetch Participants
+     */
+    async function loadParticipants() {
+      try {
+        const { data, error } = await db.rpc('get_admin_participants_data');
+        if (error) throw error;
+        allParticipants = data || [];
+        filterAndRenderParticipants();
+      } catch (err) {
+        console.error('Error loading participants:', err);
+        showToast('Gagal memuat peserta: ' + err.message, 'error');
+      }
+    }
+
+    /**
+     * Filter & Render Table
+     */
+    function filterAndRenderParticipants() {
+      const search = document.getElementById('search-participants').value.toLowerCase().trim();
+      const building = document.getElementById('filter-building').value;
+      const status = document.getElementById('filter-status').value;
+
+      let filtered = [...allParticipants];
+
+      if (building) {
+        filtered = filtered.filter(p => p.building === building);
+      }
+      
+      if (status) {
+        filtered = filtered.filter(p => p.status === status);
+      }
+      
+      if (search) {
+        filtered = filtered.filter(p => 
+          p.full_name.toLowerCase().includes(search) || 
+          p.nim.toLowerCase().includes(search) ||
+          (p.email && p.email.toLowerCase().includes(search))
+        );
+      }
+
+      const tbody = document.getElementById('participants-tbody');
+      tbody.innerHTML = '';
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: var(--text-muted);">Tidak ada peserta terdaftar.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(p => {
+        const tr = document.createElement('tr');
+        
+        let statusClass = 'status-registered';
+        if (p.status === 'in_exam') statusClass = 'status-inexam';
+        else if (p.status === 'submitted') statusClass = 'status-submitted';
+        else if (p.status === 'disqualified') statusClass = 'status-disqualified';
+
+        const photo = p.photo_url 
+          ? `<img src="${p.photo_url}" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-subtle)">`
+          : `<span style="font-size: 20px;">👤</span>`;
+          
+        const achievementsList = Array.isArray(p.achievements) && p.achievements.length > 0
+          ? `<ol style="margin: 0; padding-left: 14px; font-size: 11px; color: var(--text-secondary);">${p.achievements.map(a => `<li>${a}</li>`).join('')}</ol>`
+          : `<span style="color: var(--text-muted); font-size: 11px;">-</span>`;
+
+        tr.innerHTML = `
+          <td style="text-align: center; width: 45px;">${photo}</td>
+          <td><strong>${p.full_name}</strong></td>
+          <td><code>${p.nim}</code><br><span style="font-size: 11px; color: var(--text-muted);">${p.email || '-'}</span></td>
+          <td>${p.major}</td>
+          <td>${p.building} (Kamar ${p.room_number})</td>
+          <td>${achievementsList}</td>
+          <td style="font-family: var(--font-mono); font-size: 11px;">
+            <div style="display: flex; align-items: center; gap: 5px;">
+              <span>${p.token.substring(0, 13)}...</span>
+              <button class="btn-copy" onclick="copyToken('${p.token}')" title="Salin Token">📋</button>
+            </div>
+          </td>
+          <td><span class="status-pill ${statusClass}">${p.status}</span></td>
+          <td>
+            <div style="display: flex; gap: 5px;">
+              <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 11px;" onclick="resetParticipantStatus('${p.id}', '${p.full_name}')">Reset</button>
+              ${p.status !== 'disqualified' ? `
+                <button class="btn btn-danger" style="padding: 4px 8px; font-size: 11px; background-color: var(--color-warning);" onclick="disqualifyParticipant('${p.id}', '${p.full_name}')">Ban</button>
+              ` : ''}
+              <button class="btn btn-danger" style="padding: 4px 8px; font-size: 11px;" onclick="deleteParticipant('${p.id}', '${p.full_name}')">Hapus</button>
+            </div>
+          </td>
+        `;
+        
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Copy helper
+    function copyToken(token) {
+      navigator.clipboard.writeText(token).then(() => {
+        showToast('Token disalin!', 'success');
+      });
+    }
+
+    /**
+     * Reset participant status (allows retake)
+     */
+    async function resetParticipantStatus(id, name) {
+      if (!confirm(`Reset status ${name}? Peserta akan dikembalikan ke status 'registered' dan sesi ujian aktifnya akan dihapus.`)) {
+        return;
+      }
+      
+      try {
+        // 1. Delete associated exam session
+        await db.from('exam_sessions').delete().eq('participant_id', id);
+        
+        // 2. Delete calculated results
+        await db.from('results').delete().eq('participant_id', id);
+
+        // 3. Reset status
+        const { error } = await db
+          .from('participants')
+          .update({ status: 'registered' })
+          .eq('id', id);
+          
+        if (error) throw error;
+        showToast(`Status ${name} berhasil direset!`, 'success');
+        loadParticipants();
+      } catch (err) {
+        showToast('Gagal reset status: ' + err.message, 'error');
+      }
+    }
+
+    /**
+     * Disqualify candidate (Ban)
+     */
+    async function disqualifyParticipant(id, name) {
+      if (!confirm(`Ban / Diskualifikasi ${name}? Sesi ujian aktifnya akan ditutup.`)) return;
+      try {
+        // 1. Update status to disqualified
+        const { error: updErr } = await db.from('participants').update({ status: 'disqualified' }).eq('id', id);
+        if (updErr) throw updErr;
+
+        // 2. Close active sessions
+        await db.from('exam_sessions').update({ status: 'timed_out' }).eq('participant_id', id).eq('status', 'in_progress');
+
+        showToast(`${name} berhasil DIDISKUALIFIKASI / DIBAN!`, 'success');
+        loadParticipants();
+      } catch (err) {
+        console.error('Disqualify error:', err);
+        showToast('Gagal diskualifikasi: ' + err.message, 'error');
+      }
+    }
+
+    /**
+     * Hard Delete Participant (Cascade delete: results -> answers -> sessions -> participant)
+     */
+    async function deleteParticipant(id, name) {
+      if (!confirm(`HAPUS TOTAL DATA ${name} dari database?\n\nSemua sesi ujian, jawaban, dan hasil peserta ini akan dihapus permanen.`)) return;
+      try {
+        // 1. Try RPC cascade delete first
+        const { error: rpcErr } = await db.rpc('delete_participant_cascade', { p_participant_id: id });
+        
+        if (rpcErr) {
+          console.warn('RPC delete_participant_cascade failed, falling back to manual client-side cascade:', rpcErr);
+          
+          // Manual cascade delete fallback
+          await db.from('results').delete().eq('participant_id', id);
+          
+          const { data: sessions } = await db.from('exam_sessions').select('id').eq('participant_id', id);
+          if (sessions && sessions.length) {
+            const sessionIds = sessions.map(s => s.id);
+            await db.from('answers').delete().in('session_id', sessionIds);
+          }
+          
+          await db.from('exam_sessions').delete().eq('participant_id', id);
+          const { error: delErr } = await db.from('participants').delete().eq('id', id);
+          if (delErr) throw delErr;
+        }
+
+        showToast(`Data ${name} berhasil dihapus total dari database!`, 'success');
+        loadParticipants();
+      } catch (err) {
+        console.error('Delete participant error:', err);
+        showToast('Gagal menghapus data peserta: ' + err.message, 'error');
+      }
+    }
+
+    /**
+     * Generate 16 Realistic Dummy Participants across Gedung 1 - Gedung 8
+     */
+    async function generateDummyParticipantsData() {
+      if (!confirm('Generate 16 Data Peserta Dummy (Axel, Sandy, Shakira, Xaviera, dll.) untuk uji coba fitur?')) return;
+
+      const dummyList = [
+        { full_name: 'Axel Giovanni', nim: '13521001', building: 'Gedung 1', room_number: '101', major: 'Teknik Informatika', email: 'axel@cod.ac.id', token: 'COD-G1-AXEL-001', status: 'cast_selected' },
+        { full_name: 'Sandy Kristian', nim: '13521002', building: 'Gedung 1', room_number: '102', major: 'Ilmu Komputer', email: 'sandy@cod.ac.id', token: 'COD-G1-SNDY-002', status: 'advanced' },
+        { full_name: 'Shakira Amirah', nim: '13021003', building: 'Gedung 2', room_number: '201', major: 'Kedokteran Umum', email: 'shakira@cod.ac.id', token: 'COD-G2-SHAK-003', status: 'advanced' },
+        { full_name: 'Xaviera Putri', nim: '13021004', building: 'Gedung 2', room_number: '202', major: 'Kedokteran Gigi', email: 'xaviera@cod.ac.id', token: 'COD-G2-XAVI-004', status: 'cast_selected' },
+        { full_name: 'Maxwell Salvador', nim: '13221005', building: 'Gedung 3', room_number: '301', major: 'Teknik Elektro', email: 'maxwell@cod.ac.id', token: 'COD-G3-MAXW-005', status: 'deathmatch' },
+        { full_name: 'Kadit Arifin', nim: '13221006', building: 'Gedung 3', room_number: '302', major: 'Teknik Mesin', email: 'kadit@cod.ac.id', token: 'COD-G3-KADT-006', status: 'eliminated' },
+        { full_name: 'Kevin Lius', nim: '13421007', building: 'Gedung 4', room_number: '401', major: 'Biologi Molekuler', email: 'kevin@cod.ac.id', token: 'COD-G4-KEVN-007', status: 'advanced' },
+        { full_name: 'Nabil Ervito', nim: '13421008', building: 'Gedung 4', room_number: '402', major: 'Farmasi', email: 'nabil@cod.ac.id', token: 'COD-G4-NABL-008', status: 'cast_selected' },
+        { full_name: 'Clara Monifa', nim: '13621009', building: 'Gedung 5', room_number: '501', major: 'Matematika Murni', email: 'clara@cod.ac.id', token: 'COD-G5-CLAR-009', status: 'advanced' },
+        { full_name: 'Hanif Rabbani', nim: '13621010', building: 'Gedung 5', room_number: '502', major: 'Fisika Teori', email: 'hanif@cod.ac.id', token: 'COD-G5-HANF-010', status: 'deathmatch' },
+        { full_name: 'Jessica Margareth', nim: '13821011', building: 'Gedung 6', room_number: '601', major: 'Kimia Industri', email: 'jessica@cod.ac.id', token: 'COD-G6-JESS-011', status: 'cast_selected' },
+        { full_name: 'Kenjiro Wong', nim: '13821012', building: 'Gedung 6', room_number: '602', major: 'Teknik Kimia', email: 'kenjiro@cod.ac.id', token: 'COD-G6-KENJ-012', status: 'eliminated' },
+        { full_name: 'Davit Prasetyo', nim: '14021013', building: 'Gedung 7', room_number: '701', major: 'Statistika', email: 'davit@cod.ac.id', token: 'COD-G7-DVT-013', status: 'advanced' },
+        { full_name: 'Olivia Wijaya', nim: '14021014', building: 'Gedung 7', room_number: '702', major: 'Sistem Informasi', email: 'olivia@cod.ac.id', token: 'COD-G7-OLV-014', status: 'cast_selected' },
+        { full_name: 'Barra Pratama', nim: '14221015', building: 'Gedung 8', room_number: '801', major: 'Astronomi', email: 'barra@cod.ac.id', token: 'COD-G8-BAR-015', status: 'registered' },
+        { full_name: 'Nadine Safira', nim: '14221016', building: 'Gedung 8', room_number: '802', major: 'Geofisika', email: 'nadine@cod.ac.id', token: 'COD-G8-NAD-016', status: 'registered' }
+      ];
+
+      try {
+        const { error } = await db.from('participants').upsert(dummyList, { onConflict: 'nim' });
+        if (error) throw error;
+        showToast('16 Data Peserta Dummy berhasil di-generate!', 'success');
+        loadParticipants();
+      } catch (err) {
+        showToast('Gagal generate dummy data: ' + err.message, 'error');
+      }
+    }
+
+    // Trigger loads
+    window.addEventListener('DOMContentLoaded', () => {
+      loadGlobalConfig();
+      loadParticipants();
+    });
+  </script>
+</body>
+</html>

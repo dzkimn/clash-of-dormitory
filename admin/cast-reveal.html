@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CoD Season 3 — Cast Reveal</title>
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="../assets/css/design-tokens.css">
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body style="background-color: #05070a; overflow: hidden;">
+
+  <!-- REVEAL STAGE SCREEN -->
+  <div class="reveal-stage" id="stage">
+    <div class="reveal-spotlight"></div>
+    
+    <!-- Top control selectors -->
+    <div class="reveal-controls card animate-fade-in" style="background-color: rgba(22, 27, 34, 0.9);">
+      <select id="reveal-building-select" class="select-field" style="width: 200px; height: 35px; padding: 5px;">
+        <option value="">Pilih Gedung Asrama</option>
+        <!-- Populated by JS -->
+      </select>
+      <button class="btn btn-primary" onclick="startCastRevealSequence()" style="padding: 5px 15px; font-size: var(--text-sm);">
+        MULAI REVEAL
+      </button>
+      <button class="btn btn-secondary" onclick="location.href='results.html'" style="padding: 5px 15px; font-size: var(--text-sm);">
+        Kembali
+      </button>
+    </div>
+
+    <!-- Active Building Title banner -->
+    <div id="active-reveal-banner" class="animate-fade-in" style="position: absolute; top: 100px; text-align: center; display: none;">
+      <span class="badge badge-memory" style="font-size: var(--text-sm); letter-spacing: 2px;">SELEKSI ASRAMA</span>
+      <h1 id="reveal-building-title" class="text-gradient" style="font-size: var(--text-5xl); text-transform: uppercase; margin-top: 10px; text-shadow: 0 0 40px var(--gold-glow);">Gedung 3</h1>
+    </div>
+
+    <!-- The 4 Cards in Row layout -->
+    <div class="reveal-card-container" id="cards-container">
+      <!-- Injected during reveal sequencing -->
+      <div style="color: var(--text-muted); font-size: var(--text-lg); text-align: center; max-width: 400px;" id="stage-placeholder-text">
+        Pilih gedung asrama di atas dan klik <strong>Mulai Reveal</strong> untuk memulai pertunjukan pengumuman Cast Utama asrama.
+      </div>
+    </div>
+    
+    <!-- Big reveal overlay caption -->
+    <div id="reveal-champion-caption" style="position: absolute; bottom: 6%; text-align: center; color: var(--gold); font-family: var(--font-heading); font-size: 22px; font-weight: var(--fw-black); text-shadow: 0 0 20px rgba(229,9,20,0.5); display: none; width: 90%; max-width: 800px; left: 50%; transform: translateX(-50%);" class="animate-fade-in">
+      👑 CONGRATULATIONS 4 CAST UTAMA GEDUNG! 👑<br>
+      <span style="font-size: 13px; font-weight: 500; color: var(--text-secondary); text-shadow: none;">(4 Peringkat Teratas Global Di-Keep & Lolos Langsung Ke Top 4 Global)</span>
+    </div>
+  </div>
+
+  <!-- Audio elements -->
+  <audio id="snd-reveal" src="../benar.mp3" preload="auto"></audio>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="../assets/js/supabase-client.js"></script>
+  
+  <script>
+    // Security check
+    async function checkAdminAuth() {
+      const { data: { session } } = await db.auth.getSession();
+      if (!session) {
+        window.location.href = 'login.html';
+      }
+    }
+    checkAdminAuth();
+
+    // Populate Gedung options
+    const selectGedung = document.getElementById('reveal-building-select');
+    BUILDINGS.forEach(b => {
+      const opt = document.createElement('option');
+      opt.value = b;
+      opt.textContent = b;
+      selectGedung.appendChild(opt);
+    });
+
+    /**
+     * Perform reveal sequence
+     */
+    async function startCastRevealSequence() {
+      const building = selectGedung.value;
+      if (!building) {
+        showToast('Pilih gedung asrama terlebih dahulu!', 'warning');
+        return;
+      }
+
+      // Hide helper text
+      const placeholder = document.getElementById('stage-placeholder-text');
+      if (placeholder) placeholder.style.display = 'none';
+
+      // 1. Fetch Top 4 for this building via RPC (SECURITY DEFINER)
+      const { data, error } = await db.rpc('get_cast_reveal', {
+        p_building: building
+      });
+
+      if (error) {
+        console.error('Fetch reveal data error:', error);
+        showToast('Gagal memuat data cast: ' + error.message, 'error');
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        showToast('Tidak ada data hasil untuk asrama ini!', 'warning');
+        return;
+      }
+
+      // Format clean list
+      const castList = data.map((item, i) => ({
+        rank: i + 1,
+        name: item.participant.full_name,
+        nim: item.participant.nim,
+        major: item.participant.major,
+        score: item.score_total,
+        photo: item.participant.photo_url || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="gray" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'
+      }));
+
+      // Sort display order: Rank 4, Rank 3, Rank 2, Rank 1 (shows lowest to highest)
+      // Display container
+      const container = document.getElementById('cards-container');
+      container.innerHTML = '';
+
+      // Re-hide previous title banners/champion caption
+      document.getElementById('active-reveal-banner').style.display = 'none';
+      document.getElementById('reveal-champion-caption').style.display = 'none';
+      document.getElementById('stage').classList.remove('active');
+
+      // Create cards (initially hidden Y-rotation 90deg)
+      const renderQueue = [];
+      
+      // Let's render the cards in normal display order (Rank 4, Rank 2, Rank 1, Rank 3) or simply left-to-right: Rank 4, Rank 3, Rank 2, Rank 1
+      const displaySorted = [...castList].sort((a, b) => b.rank - a.rank); // Rank 4 down to Rank 1
+      
+      displaySorted.forEach(item => {
+        const card = document.createElement('div');
+        card.id = `reveal-card-r${item.rank}`;
+        card.className = `reveal-card rank-${item.rank}`;
+        
+        card.innerHTML = `
+          <div class="reveal-rank">#${item.rank}</div>
+          <img class="reveal-avatar" src="${item.photo}" alt="${item.name}">
+          <div class="reveal-name">${item.name}</div>
+          <div class="reveal-major">${item.major}</div>
+          <div class="reveal-score">${item.score} Poin</div>
+        `;
+        
+        container.appendChild(card);
+        renderQueue.push({ card, item });
+      });
+
+      // Sound element
+      const revealSnd = document.getElementById('snd-reveal');
+
+      // 2. Play sequencing triggers
+      // Turn on stage spotlight & banner
+      setTimeout(() => {
+        document.getElementById('stage').classList.add('active');
+        document.getElementById('reveal-building-title').textContent = building;
+        document.getElementById('active-reveal-banner').style.display = 'block';
+      }, 500);
+
+      // Reveal loop with pauses (Rank 4, then Rank 3, then Rank 2, then Rank 1 champion)
+      // Delay intervals (ms)
+      const delays = [2000, 4500, 7000, 9500]; // sequential trigger timings
+      
+      // Rank 4
+      setTimeout(() => {
+        revealCard(4, revealSnd);
+      }, delays[0]);
+
+      // Rank 3
+      setTimeout(() => {
+        revealCard(3, revealSnd);
+      }, delays[1]);
+
+      // Rank 2
+      setTimeout(() => {
+        revealCard(2, revealSnd);
+      }, delays[2]);
+
+      // Rank 1 (Champion Spotlight)
+      setTimeout(() => {
+        revealCard(1, revealSnd);
+        document.getElementById('reveal-champion-caption').style.display = 'block';
+      }, delays[3]);
+    }
+
+    function revealCard(rank, sound) {
+      const card = document.getElementById(`reveal-card-r${rank}`);
+      if (card) {
+        card.classList.add('revealed');
+        // Play success chime
+        if (sound) {
+          sound.currentTime = 0;
+          sound.play().catch(e => console.warn('Audio play bypass blocked:', e));
+        }
+      }
+    }
+  </script>
+</body>
+</html>

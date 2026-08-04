@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CoD Season 3 — CRUD Soal</title>
+  
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="../assets/css/design-tokens.css">
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body>
+
+  <!-- ADMIN GRID LAYOUT -->
+  <div class="admin-layout">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-brand" style="display: flex; align-items: center; gap: 10px; padding: 15px;">
+        <img src="../assets/images/logo_landscape.png" alt="CoD Logo" style="height: 32px; width: auto; object-fit: contain; filter: drop-shadow(0 0 8px rgba(229,9,20,0.6));">
+        <div>
+          <span class="sidebar-logo" style="font-size: 15px; font-weight: 800; display: block; line-height: 1;">Season 3 Admin</span>
+          <span class="sidebar-subtitle" style="font-size: 11px; color: var(--text-secondary);">Control Center</span>
+        </div>
+      </div>
+      <nav class="nav-menu">
+        <button class="nav-btn" onclick="location.href='dashboard.html'">Monitor Realtime</button>
+        <button class="nav-btn active" onclick="location.href='questions.html'">Babak 1 (4 Pilar)</button>
+        <button class="nav-btn" onclick="location.href='challenges.html'">🎮 Game & Kunci Jawaban</button>
+        <button class="nav-btn" onclick="location.href='bracket-manager.html'">🏆 Bracket & Eliminasi</button>
+        <button class="nav-btn" onclick="location.href='participants.html'">Daftar Peserta</button>
+        <button class="nav-btn" onclick="location.href='results.html'">Hasil & Ranking</button>
+        <button class="nav-btn" onclick="location.href='cast-reveal.html'">Cast Reveal</button>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="btn btn-secondary" style="width: 100%;" id="btn-logout">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="admin-main">
+      <header class="admin-header">
+        <div class="admin-title">
+          <h1>Bank Soal Ujian</h1>
+          <p>Kelola semua soal ujian seleksi Clash of Dormitory Season 3</p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="btn btn-secondary" style="border: 1px solid var(--border-gold); font-family: var(--font-secondary);" onclick="openGroupOrderModal()">⚙️ Atur Urutan Tampil Sub-Grup</button>
+          <button class="btn btn-primary" onclick="openCreateQuestionModal()">+ Tambah Soal Baru</button>
+        </div>
+      </header>
+
+      <!-- FILTER ACTION BAR -->
+      <section class="admin-action-bar card" style="margin-bottom: var(--space-6);">
+        <div style="display: flex; gap: var(--space-3); flex-wrap: wrap;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <select id="filter-field" class="select-field" style="width: 160px;" onchange="loadQuestionsData()">
+              <option value="">Semua Bidang</option>
+              <option value="memory">Memory</option>
+              <option value="spatial">Spatial</option>
+              <option value="numeric">Numeric</option>
+              <option value="logic">Logic</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <select id="filter-type" class="select-field" style="width: 170px;" onchange="loadQuestionsData()">
+              <option value="">Semua Tipe Soal</option>
+              <option value="multiple-choice">Multiple Choice</option>
+              <option value="flash-sequence">Flash Sequence</option>
+              <option value="image-choice">Image Choice</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <select id="filter-group" class="select-field" style="width: 190px;" onchange="loadQuestionsData()">
+              <option value="">📁 Semua Sub-Grup</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <select id="sort-questions" class="select-field" style="width: 230px;" onchange="loadQuestionsData()">
+              <option value="group_asc">🔀 Urutkan: Per Sub-Grup (A-Z)</option>
+              <option value="field_asc">🏆 Urutkan: Per Bidang Ujian</option>
+              <option value="sort_order_asc">🔢 Urutkan: Nomor Soal (1-50)</option>
+              <option value="created_desc">🕒 Urutkan: Terbaru Dibuat</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="search-box">
+          <input type="text" id="search-questions" class="input-field" placeholder="Cari teks soal..." oninput="loadQuestionsData()">
+        </div>
+      </section>
+
+      <!-- QUESTIONS TABLE -->
+      <section class="card">
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Bidang</th>
+                <th>Sub-Grup</th>
+                <th>Jenis</th>
+                <th>Teks Soal / Latex</th>
+                <th>Skor (+/-)</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="questions-tbody">
+              <tr>
+                <td colspan="7" style="text-align: center; color: var(--text-muted);">Memuat bank soal...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <!-- CRUD QUESTION DRAWER / MODAL -->
+  <div class="modal-overlay hidden" id="question-modal">
+    <div class="modal" style="max-width: 700px; max-height: 90vh; display: flex; flex-direction: column;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-title-text">Tambah Soal Baru</h2>
+        <button class="btn-copy" onclick="closeQuestionModal()" style="font-size: 20px;">&times;</button>
+      </div>
+      
+      <div class="modal-body" style="overflow-y: auto; flex-grow: 1;">
+        <form id="question-form">
+          <input type="hidden" id="question-id">
+          
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label for="q-field" class="form-label">Bidang Ujian</label>
+              <select id="q-field" class="select-field" required onchange="onFieldChange()">
+                <option value="memory">Memory (Hafalan)</option>
+                <option value="spatial">Spatial (Spasial)</option>
+                <option value="numeric">Numeric (Numerik)</option>
+                <option value="logic">Logic (Logika)</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="q-group-select" class="form-label">📁 Kelompok Media Hafalan</label>
+              <select id="q-group-select" class="select-field" onchange="onGroupSelectChange()">
+                <option value="__NEW__">➕ [Buat Kelompok Hafalan Baru]</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="q-group" class="form-label">Kode / Nama Sub-Grup</label>
+              <input type="text" id="q-group" class="input-field" placeholder="Contoh: denah-gedung-3" required>
+            </div>
+
+            <div class="form-group">
+              <label for="q-type" class="form-label">Tipe Soal</label>
+              <select id="q-type" class="select-field" required onchange="onQuestionTypeChange()">
+                <option value="multiple-choice">Multiple Choice (Pilihan Ganda)</option>
+                <option value="flash-sequence">Flash Sequence</option>
+                <option value="image-choice">Image Choice (Gambar)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- SMART MEMORY GROUP BANNER -->
+          <div id="memory-group-smart-banner" class="hidden" style="margin-bottom: var(--space-4); padding: 12px 16px; background: rgba(56, 189, 248, 0.1); border: 1px solid var(--color-spatial); border-radius: 8px; font-size: 13px; color: #E2E8F0;">
+            <span id="memory-group-banner-text"></span>
+          </div>
+
+          <div class="form-group" style="display: flex; flex-direction: row; gap: 8px; align-items: center; margin-top: -10px; margin-bottom: var(--space-4);">
+            <input type="checkbox" id="q-latex" style="width: auto; cursor: pointer;">
+            <label for="q-latex" class="form-label" style="margin-bottom: 0; cursor: pointer;">Gunakan Rendering Matematika (LaTeX)</label>
+          </div>
+
+          <div class="form-group">
+            <label for="q-text" class="form-label">Teks Pertanyaan</label>
+            <textarea id="q-text" class="input-field" rows="3" placeholder="Ketik pertanyaan utama..." required style="resize: vertical;"></textarea>
+          </div>
+
+          <!-- OBSERVATION MEDIA DETAILS (FOR MEMORY SECTION) -->
+          <div class="card" id="observation-details-section" style="background-color: var(--bg-base); margin-bottom: var(--space-5); padding: var(--space-4);">
+            <div class="form-group" style="display: flex; flex-direction: row; gap: 8px; align-items: center; margin-bottom: var(--space-3);">
+              <input type="checkbox" id="q-obs-enabled" style="width: auto;" onchange="toggleObsSection()">
+              <label for="q-obs-enabled" class="form-label" style="margin-bottom: 0; font-weight: var(--fw-bold); color: var(--gold);">Aktifkan Media Observasi (Memory)</label>
+            </div>
+
+            <div class="hidden" id="obs-form-fields">
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="q-obs-type" class="form-label">Tipe Observasi</label>
+                  <select id="q-obs-type" class="select-field" onchange="toggleObsMediaFields()">
+                    <option value="image">Image</option>
+                    <option value="video">Video</option>
+                    <option value="text">Text</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="q-obs-duration" class="form-label">Durasi Tampil (Detik)</label>
+                  <input type="number" id="q-obs-duration" class="input-field" placeholder="Contoh: 45">
+                </div>
+              </div>
+
+              <!-- Media File input / URL text -->
+              <div class="form-group" id="obs-media-uploader-box">
+                <label class="form-label">File Media Observasi (Image/Video)</label>
+                <div class="file-upload-box" onclick="document.getElementById('obs-media-file').click()">
+                  <span id="obs-file-label">Seret atau klik untuk pilih file media</span>
+                  <input type="file" id="obs-media-file" style="display: none;" accept="image/*,video/*">
+                </div>
+                <input type="text" id="q-obs-media-url" class="input-field" placeholder="Atau tempel URL media yang ada..." style="margin-top: 8px;">
+              </div>
+
+              <!-- Text Area for text observasi -->
+              <div class="form-group hidden" id="obs-text-box">
+                <label for="q-obs-text" class="form-label">Teks Observasi Panjang</label>
+                <textarea id="q-obs-text" class="input-field" rows="4" placeholder="Ketik teks pasal atau info observasi..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- FLASH MEMORY SLIDES JSON SETTING -->
+          <div class="card hidden" id="flash-slides-section" style="background-color: var(--bg-base); margin-bottom: var(--space-5); padding: var(--space-4);">
+            <h4 style="color: var(--gold); margin-bottom: var(--space-2);">Flash Slideshow Slides (JSON Array)</h4>
+            <div class="form-group">
+              <label for="q-flash-slides" class="form-label">Slides Data (Format JSON)</label>
+              <textarea id="q-flash-slides" class="input-field" rows="3" placeholder='[{"url": "...", "duration": 3}, ...]'></textarea>
+              <p style="font-size: 10px; color: var(--text-secondary); margin-top: 5px;">
+                Tempel link-link gambar serta durasi tampilnya dalam format list JSON.
+              </p>
+            </div>
+          </div>
+
+          <!-- OPTIONS SECTION -->
+          <h4 style="border-bottom: 1px solid var(--border-subtle); padding-bottom: 5px; margin-bottom: var(--space-3);">Pilihan Jawaban</h4>
+          
+          <div id="choices-uploader-info" class="hidden" style="font-size: 11px; color: var(--text-secondary); margin-bottom: 10px;">
+            Input opsi di bawah berupa <strong>URL Gambar</strong>. Anda bisa upload/tempel URL langsung.
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="q-opt-a" class="form-label">Pilihan A</label>
+              <input type="text" id="q-opt-a" class="input-field" required>
+            </div>
+            <div class="form-group">
+              <label for="q-opt-b" class="form-label">Pilihan B</label>
+              <input type="text" id="q-opt-b" class="input-field" required>
+            </div>
+            <div class="form-group">
+              <label for="q-opt-c" class="form-label">Pilihan C</label>
+              <input type="text" id="q-opt-c" class="input-field" required>
+            </div>
+            <div class="form-group">
+              <label for="q-opt-d" class="form-label">Pilihan D</label>
+              <input type="text" id="q-opt-d" class="input-field" required>
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label for="q-correct" class="form-label">Jawaban Benar</label>
+              <select id="q-correct" class="select-field" required>
+                <option value="0">Pilihan A</option>
+                <option value="1">Pilihan B</option>
+                <option value="2">Pilihan C</option>
+                <option value="3">Pilihan D</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="q-points" class="form-label">Poin Benar</label>
+              <input type="number" id="q-points" class="input-field" value="4" required>
+            </div>
+
+            <div class="form-group">
+              <label for="q-penalty" class="form-label">Penalti Salah</label>
+              <input type="number" id="q-penalty" class="input-field" value="1" required>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="q-sort" class="form-label">Urutan Tampil</label>
+              <input type="number" id="q-sort" class="input-field" value="0" required>
+            </div>
+
+            <div class="form-group" style="display: flex; flex-direction: row; gap: 8px; align-items: center; margin-top: 15px;">
+              <input type="checkbox" id="q-active" style="width: auto;" checked>
+              <label for="q-active" class="form-label" style="margin-bottom: 0;">Soal Aktif / Ditampilkan</label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="q-notes" class="form-label">Catatan Admin (Notes)</label>
+            <input type="text" id="q-notes" class="input-field" placeholder="Catatan internal pengembang...">
+          </div>
+
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeQuestionModal()">Batal</button>
+        <button class="btn btn-primary" onclick="submitQuestionForm()" id="btn-save-question">Simpan Soal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="../assets/js/supabase-client.js"></script>
+  <script src="../assets/js/admin-questions.js"></script>
+  
+  <script>
+    // Security check
+    async function checkAdminAuth() {
+      const { data: { session } } = await db.auth.getSession();
+      if (!session) {
+        window.location.href = 'login.html';
+      }
+    }
+    checkAdminAuth();
+
+    // Sign out logic
+    document.getElementById('btn-logout').addEventListener('click', async () => {
+      await db.auth.signOut();
+      window.location.href = 'login.html';
+    });
+  </script>
+  <!-- MODAL PENGATUR URUTAN TAMPIL SUB-GRUP -->
+  <div class="modal-overlay hidden" id="group-order-modal">
+    <div class="modal" style="max-width: 600px; max-height: 85vh; display: flex; flex-direction: column;">
+      <div class="modal-header">
+        <h2 class="modal-title" style="font-family: var(--font-secondary); color: var(--metallic-gold);">
+          ⚙️ Pengaturan Urutan Tampil Sub-Grup
+        </h2>
+        <button class="modal-close" onclick="closeGroupOrderModal()">&times;</button>
+      </div>
+      <div class="modal-body" style="overflow-y: auto; flex: 1; padding: 20px;">
+        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px; font-family: var(--font-tertiary);">
+          Atur nomor urutan tampil sub-grup di bawah ini (Nomor terkecil akan tampil paling awal saat peserta ujian mengerjakan).
+        </p>
+        <div id="group-order-list-container" style="display: flex; flex-direction: column; gap: 10px;">
+          <span style="font-size: 12px; color: var(--text-muted);">Memuat daftar sub-grup...</span>
+        </div>
+      </div>
+      <div class="modal-footer" style="padding: 16px; display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--border-subtle);">
+        <button class="btn btn-secondary" onclick="closeGroupOrderModal()">Batal</button>
+        <button class="btn btn-primary" id="btn-save-group-order" onclick="saveGroupOrderSequence()">Simpan Urutan Sub-Grup</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

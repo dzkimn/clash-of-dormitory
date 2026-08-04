@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CoD Season 3 — Automated Bracket & Eliminasi Engine</title>
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="../assets/css/design-tokens.css">
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <style>
+    .status-badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+    .badge-cast_selected { background: rgba(234, 179, 8, 0.2); color: #FACC15; border: 1px solid #EAB308; }
+    .badge-advanced      { background: rgba(34, 197, 94, 0.2); color: #4ADE80; border: 1px solid #22C55E; }
+    .badge-deathmatch    { background: rgba(249, 115, 22, 0.2); color: #FB923C; border: 1px solid #F97316; }
+    .badge-eliminated    { background: rgba(239, 68, 68, 0.2); color: #FCA5A5; border: 1px solid #EF4444; }
+  </style>
+</head>
+<body>
+
+  <!-- ADMIN GRID LAYOUT -->
+  <div class="admin-layout">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-brand" style="display: flex; align-items: center; gap: 10px; padding: 15px 20px; border-bottom: 1px solid var(--border-subtle);">
+        <img src="../assets/images/logo_landscape.png" alt="CoD Logo" style="height: 32px; width: auto; object-fit: contain; filter: drop-shadow(0 0 8px rgba(229,9,20,0.6));">
+        <div>
+          <span class="sidebar-logo" style="font-size: 15px; font-weight: 800; display: block; line-height: 1;">Season 3 Admin</span>
+          <span class="sidebar-subtitle" style="font-size: 11px; color: var(--text-secondary);">Control Center</span>
+        </div>
+      </div>
+      <nav class="nav-menu">
+        <button class="nav-btn" onclick="location.href='dashboard.html'">Monitor Realtime</button>
+        <button class="nav-btn" onclick="location.href='questions.html'">Babak 1 (4 Pilar)</button>
+        <button class="nav-btn" onclick="location.href='challenges.html'">🎮 Game & Kunci Jawaban</button>
+        <button class="nav-btn active" onclick="location.href='bracket-manager.html'">🏆 Bracket & Eliminasi</button>
+        <button class="nav-btn" onclick="location.href='participants.html'">Daftar Peserta</button>
+        <button class="nav-btn" onclick="location.href='results.html'">Hasil & Ranking</button>
+        <button class="nav-btn" onclick="location.href='cast-reveal.html'">Cast Reveal</button>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="btn btn-secondary" style="width: 100%;" id="btn-logout">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="admin-main">
+      <header class="admin-header">
+        <div class="admin-title">
+          <h1>Automated Tournament Bracket & Eliminasi Engine</h1>
+          <p>Kelola status kelolosan, eksekusi eliminasi otomatis/manual, dan monitor sisa peserta aktif per gedung</p>
+        </div>
+      </header>
+
+      <!-- ACTION EXECUTION BAR -->
+      <section class="card animate-fade-in" style="margin-bottom: 20px; border: 1px solid var(--border-gold); background: linear-gradient(180deg, rgba(15, 20, 31, 0.9) 0%, rgba(7, 9, 14, 0.95) 100%);">
+        <h2 style="font-size: 15px; color: var(--metallic-gold); font-family: var(--font-secondary); margin-bottom: 12px; text-transform: uppercase;">
+          ⚡ EKSEKUSI AUTOMATED BRACKET PROCESSOR
+        </h2>
+        <div style="display: flex; gap: 14px; flex-wrap: wrap; align-items: center;">
+          <div style="flex: 1; min-width: 220px;">
+            <label style="font-size: 11px; color: var(--text-secondary); display: block; margin-bottom: 4px;">Pilih Target Challenge / Game:</label>
+            <select id="proc-challenge-id" class="select-field" style="width: 100%;">
+              <option value="">Memuat challenge...</option>
+            </select>
+          </div>
+
+          <div style="width: 140px;">
+            <label style="font-size: 11px; color: var(--text-secondary); display: block; margin-bottom: 4px;">Kuota Lolos (Top N):</label>
+            <input type="number" id="proc-max-winners" class="input-field" value="5" min="1">
+          </div>
+
+          <div style="flex: 1; min-width: 200px;">
+            <label style="font-size: 11px; color: var(--text-secondary); display: block; margin-bottom: 4px;">Status Peserta Sisa (Tidak Lolos Top N):</label>
+            <select id="proc-failed-status" class="select-field">
+              <option value="deathmatch">Kirim ke DEATHMATCH 💀</option>
+              <option value="eliminated">ELIMINASI PERMANEN 🛑</option>
+            </select>
+          </div>
+
+          <div style="margin-top: 18px;">
+            <button class="btn btn-primary" onclick="runBatchEliminationProcess()" style="background: var(--gradient-gold); color: #000; font-weight: bold;">
+              🚀 PROSES BRACKET AUTOMATIC
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PARTICIPANTS BRACKET TABLE -->
+      <section class="card animate-fade-in">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+          <h2 style="font-size: 16px; color: var(--metallic-gold); font-family: var(--font-secondary);">
+            👥 STATUS PERJALANAN PESERTA & ELEMINASI
+          </h2>
+          <div style="display: flex; gap: 10px;">
+            <select id="filter-bracket-building" class="select-field" style="width: 160px;" onchange="renderBracketTable()">
+              <option value="">Semua Gedung</option>
+            </select>
+            <select id="filter-bracket-status" class="select-field" style="width: 160px;" onchange="renderBracketTable()">
+              <option value="">Semua Status</option>
+              <option value="cast_selected">CAST SELECTED</option>
+              <option value="advanced">ADVANCED (LOLOS)</option>
+              <option value="deathmatch">DEATHMATCH</option>
+              <option value="eliminated">ELIMINATED</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Foto</th>
+                <th>Nama Peserta</th>
+                <th>NIM</th>
+                <th>Gedung</th>
+                <th>Status Bracket</th>
+                <th>Aksi Kelolosan Manual</th>
+              </tr>
+            </thead>
+            <tbody id="bracket-tbody">
+              <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Memuat bracket...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="../assets/js/supabase-client.js"></script>
+  <script>
+    let bracketParticipants = [];
+    let activeChallengesList = [];
+
+    async function checkAdminAuth() {
+      try {
+        const { data: { session } } = await db.auth.getSession();
+        if (!session) console.warn('Admin running in test mode.');
+      } catch (e) { console.warn('Auth check note:', e); }
+    }
+    checkAdminAuth();
+
+    document.getElementById('btn-logout').addEventListener('click', async () => {
+      await db.auth.signOut();
+      window.location.href = 'login.html';
+    });
+
+    async function initBracketPage() {
+      // 1. Populate Gedung filter
+      const bSelect = document.getElementById('filter-bracket-building');
+      BUILDINGS.forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = b;
+        opt.textContent = b;
+        bSelect.appendChild(opt);
+      });
+
+      // 2. Fetch challenges for processor dropdown
+      try {
+        const { data: chData } = await db.from('challenges').select('id, title, challenge_code, max_winners').order('created_at', { ascending: true });
+        activeChallengesList = chData || [];
+        const procSelect = document.getElementById('proc-challenge-id');
+        procSelect.innerHTML = '';
+
+        if (!activeChallengesList.length) {
+          procSelect.innerHTML = `<option value="">Belum ada game terdaftar</option>`;
+        } else {
+          activeChallengesList.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c.id;
+            opt.textContent = `${c.title} (${c.challenge_code})`;
+            procSelect.appendChild(opt);
+          });
+        }
+      } catch (err) {
+        console.warn('Error fetching challenges:', err);
+      }
+
+      loadBracketData();
+    }
+
+    async function loadBracketData() {
+      try {
+        const { data, error } = await db.from('participants').select('*').order('building', { ascending: true });
+        if (error) throw error;
+
+        bracketParticipants = data || [];
+        renderBracketTable();
+      } catch (err) {
+        console.error('Error load bracket:', err);
+        showToast('Gagal memuat data bracket: ' + err.message, 'error');
+      }
+    }
+
+    function renderBracketTable() {
+      const bFilter = document.getElementById('filter-bracket-building').value;
+      const sFilter = document.getElementById('filter-bracket-status').value;
+      const tbody = document.getElementById('bracket-tbody');
+      tbody.innerHTML = '';
+
+      let list = [...bracketParticipants];
+      if (bFilter) list = list.filter(x => x.building === bFilter);
+      if (sFilter) list = list.filter(x => x.status === sFilter);
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Tidak ada peserta untuk filter ini.</td></tr>`;
+        return;
+      }
+
+      list.forEach(p => {
+        const tr = document.createElement('tr');
+
+        const photo = p.photo_url 
+          ? `<img src="${p.photo_url}" style="width:32px; height:32px; border-radius:50%; object-fit:cover; border:1px solid var(--border-gold);">`
+          : `👤`;
+
+        tr.innerHTML = `
+          <td style="text-align: center;">${photo}</td>
+          <td><strong>${p.full_name}</strong></td>
+          <td><code>${p.nim}</code></td>
+          <td>${p.building}</td>
+          <td><span class="status-badge badge-${p.status}">${p.status.toUpperCase()}</span></td>
+          <td>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <button class="btn btn-success" style="padding: 3px 8px; font-size: 10px;" onclick="setManualStatus('${p.id}', 'advanced')">🟢 Set Lolos</button>
+              <button class="btn btn-secondary" style="padding: 3px 8px; font-size: 10px;" onclick="setManualStatus('${p.id}', 'deathmatch')">💀 Deathmatch</button>
+              <button class="btn btn-danger" style="padding: 3px 8px; font-size: 10px;" onclick="setManualStatus('${p.id}', 'eliminated')">🛑 Eliminasi</button>
+            </div>
+          </td>
+        `;
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function setManualStatus(participantId, newStatus) {
+      try {
+        const { error } = await db.from('participants').update({ status: newStatus }).eq('id', participantId);
+        if (error) throw error;
+        showToast(`Status peserta berhasil diubah menjadi ${newStatus.toUpperCase()}!`, 'success');
+        loadBracketData();
+      } catch (err) {
+        showToast('Gagal ubah status manual: ' + err.message, 'error');
+      }
+    }
+
+    async function runBatchEliminationProcess() {
+      const chId = document.getElementById('proc-challenge-id').value;
+      const maxWinners = parseInt(document.getElementById('proc-max-winners').value) || 5;
+      const failedStatus = document.getElementById('proc-failed-status').value;
+
+      if (!chId) {
+        showToast('Harap pilih Challenge target terlebih dahulu!', 'error');
+        return;
+      }
+
+      if (!confirm(`🚀 Jalankan Batch Bracket Processor?\n\n- Top ${maxWinners} peserta tercepat/benar akan diubah menjadi ADVANCED (LOLOS).\n- Sisa peserta lainnya akan diubah menjadi ${failedStatus.toUpperCase()}.`)) {
+        return;
+      }
+
+      try {
+        const { data, error } = await db.rpc('process_challenge_eliminations', {
+          p_challenge_id: chId,
+          p_max_winners: maxWinners,
+          p_failed_status: failedStatus
+        });
+
+        if (error) throw error;
+
+        showToast(`Batch Processor Berhasil! ${data.winners_advanced} Lolos (ADVANCED), ${data.failed_updated} peserta menjadi ${failedStatus.toUpperCase()}.`, 'success');
+        loadBracketData();
+      } catch (err) {
+        console.error('Batch processor error:', err);
+        showToast('Gagal eksekusi processor: ' + err.message, 'error');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initBracketPage);
+  </script>
+</body>
+</html>

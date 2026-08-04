@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CoD Season 3 — Clash of Dormitory Official Portal</title>
+  <meta name="description" content="Clash of Dormitory Season 3 — Official AAA Game Experience & Mass Selection Arena">
+  
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="./assets/css/design-tokens.css">
+  <link rel="stylesheet" href="./assets/css/main.css">
+  
+  <style>
+    /* ============================================================
+       3 DISTINCT FABLE DARK FANTASY FONT SYSTEM & AAA ARENA CARDS
+       Font 1: Cinzel Decorative (Grand Titles / Season 3 / Arena)
+       Font 2: Marcellus (Fable Dark Fantasy Badges & Headings)
+       Font 3: Philosopher (Fable RPG Quest Log Body & Descriptions)
+       ============================================================ */
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Philosopher', serif !important; /* FONT 3: FABLE FANTASY BODY */
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* 3 DISTINCT FONT CLASSES */
+    .font-1-primary {
+      font-family: 'Cinzel Decorative', serif !important; /* FONT 1: GRAND FABLE TITLES */
+    }
+    .font-2-secondary {
+      font-family: 'Marcellus', serif !important; /* FONT 2: FABLE DARK FANTASY BADGES & HEADINGS */
+    }
+    .font-3-tertiary {
+      font-family: 'Philosopher', serif !important; /* FONT 3: FABLE RPG QUEST LOG BODY DESCRIPTIONS */
+    }
+
+    /* Radial Light Beam Effect behind Hero */
+    .hero-beam {
+      position: absolute;
+      top: -150px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 1100px;
+      height: 700px;
+      background: radial-gradient(circle at 50% 30%, rgba(229, 9, 20, 0.3) 0%, rgba(255, 200, 55, 0.08) 35%, transparent 70%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* TOP TRANS-GLASS NAVIGATION BAR */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 72px;
+      background: rgba(7, 9, 14, 0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+    }
+
+    .navbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 0 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .nav-brand img {
+      height: 38px;
+      width: auto;
+      filter: drop-shadow(0 0 10px rgba(229, 9, 20, 0.6));
+    }
+
+    .nav-brand-title {
+      font-family: 'Cinzel Decorative', serif; /* FONT 1 */
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 2px;
+      color: #fff;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-link {
+      font-family: 'Marcellus', serif; /* FONT 2: FABLE SECONDARY */
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      transition: all 0.25s ease;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: var(--metallic-gold);
+      text-shadow: 0 0 10px rgba(255, 200, 55, 0.5);
+    }
+
+    /* HERO SECTION */
+    .hero-section {
+      text-align: center;
+      padding: 150px 20px 70px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .game-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(229, 9, 20, 0.12);
+      border: 1px solid var(--border-gold);
+      padding: 6px 20px;
+      font-family: 'Marcellus', serif; /* FONT 2 */
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--metallic-gold);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+      box-shadow: 0 0 20px rgba(229, 9, 20, 0.2);
+    }
+
+    .brand-logo-hero {
+      max-width: 340px;
+      height: auto;
+      margin: 0 auto 20px;
+      display: block;
+      filter: drop-shadow(0 0 30px rgba(229, 9, 20, 0.85)) drop-shadow(0 10px 30px rgba(0,0,0,0.9));
+      animation: heroLogoFloat 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes heroLogoFloat {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-8px); }
+    }
+
+    .hero-title {
+      font-family: 'Cinzel Decorative', serif !important; /* FONT 1: UTAMA */
+      font-weight: 900;
+      line-height: 1;
+      margin-bottom: 15px;
+      text-transform: uppercase;
+    }
+
+    .hero-title-highlight {
+      font-family: 'Cinzel Decorative', serif !important; /* FONT 1: UTAMA */
+      background: linear-gradient(180deg, #FFC837 0%, #E50914 90%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 25px rgba(229, 9, 20, 0.6));
+    }
+
+    .hero-subtitle {
+      font-family: 'Philosopher', serif !important; /* FONT 3: FABLE FANTASY BODY DESKRIPSI */
+      font-size: 18px;
+      font-weight: 400;
+      color: #CBD5E1;
+      max-width: 700px;
+      margin: 0 auto 45px;
+      line-height: 1.75;
+      letter-spacing: 0.2px;
+    }
+
+    /* FABLE CUT-CORNER ORNAMENTAL CARD FRAME */
+    .fable-card-frame {
+      position: relative;
+      background: linear-gradient(180deg, rgba(15, 20, 31, 0.9) 0%, rgba(7, 9, 14, 0.96) 100%);
+      border: 1px solid rgba(229, 9, 20, 0.35);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(12px);
+      clip-path: polygon(
+        0 16px, 16px 0, calc(100% - 16px) 0, 100% 16px,
+        100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px)
+      );
+      transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .fable-card-frame::before {
+      content: '';
+      position: absolute;
+      inset: 2px;
+      border: 1px solid rgba(255, 200, 55, 0.25);
+      pointer-events: none;
+      clip-path: polygon(
+        0 14px, 14px 0, calc(100% - 14px) 0, 100% 14px,
+        100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px)
+      );
+    }
+
+    .fable-card-frame:hover {
+      border-color: rgba(255, 200, 55, 0.6);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.9), 0 0 30px rgba(229, 9, 20, 0.35);
+      transform: translateY(-6px);
+    }
+
+    /* ACTION GRID ENTRY CARDS */
+    .fable-cta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      max-width: 880px;
+      margin: 0 auto 50px;
+    }
+
+    @media (max-width: 650px) {
+      .fable-cta-grid { grid-template-columns: 1fr; }
+    }
+
+    .fable-cta-card {
+      padding: 32px 28px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .fable-cta-title {
+      font-family: 'Marcellus', serif !important; /* FONT 2: FABLE FANTASY SECONDARY */
+      font-size: 21px;
+      font-weight: 700;
+      color: #FFFFFF;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    .fable-cta-desc {
+      font-family: 'Philosopher', serif !important; /* FONT 3: FABLE FANTASY BODY */
+      font-size: 15px;
+      font-weight: 400;
+      color: #CBD5E1;
+      line-height: 1.7;
+    }
+
+    .btn-fable-primary {
+      background: linear-gradient(135deg, #E50914 0%, #990000 100%);
+      color: #FFFFFF;
+      font-family: 'Marcellus', serif !important; /* FONT 2: FABLE SECONDARY */
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 14px 24px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 0 20px rgba(229, 9, 20, 0.5);
+      text-decoration: none;
+      text-align: center;
+      transition: all 0.3s ease;
+      display: inline-block;
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    }
+
+    .btn-fable-primary:hover {
+      transform: scale(1.03);
+      box-shadow: 0 0 30px rgba(229, 9, 20, 0.8);
+      color: #FFFFFF;
+    }
+
+    .btn-fable-secondary {
+      background: rgba(15, 20, 31, 0.8);
+      color: var(--metallic-gold);
+      font-family: 'Marcellus', serif !important; /* FONT 2: FABLE SECONDARY */
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 14px 24px;
+      border: 1px solid var(--border-gold);
+      text-decoration: none;
+      text-align: center;
+      transition: all 0.3s ease;
+      display: inline-block;
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    }
+
+    .btn-fable-secondary:hover {
+      background: rgba(229, 9, 20, 0.15);
+      border-color: #E50914;
+      color: #FFFFFF;
+      transform: scale(1.03);
+      box-shadow: 0 0 20px rgba(229, 9, 20, 0.4);
+    }
+
+    /* COUNTDOWN BANNER FABLE FRAME */
+    .countdown-container-fable {
+      max-width: 580px;
+      margin: 0 auto;
+      padding: 24px 32px;
+      text-align: center;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .countdown-item {
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 12px 6px;
+      clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+    }
+
+    .countdown-num {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--metallic-gold);
+      text-shadow: 0 0 12px rgba(255, 200, 55, 0.4);
+    }
+
+    .countdown-unit {
+      font-family: 'Marcellus', serif !important; /* FONT 2: FABLE SECONDARY */
+      font-size: 10px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 4px;
+    }
+
+    /* AAA FEATURED ARENA CARDS - CUSTOM FABLE BATTLE CARDS */
+    .section-title-aaa {
+      text-align: center;
+      font-family: 'Cinzel Decorative', serif !important; /* FONT 1: UTAMA */
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      text-shadow: 0 0 20px rgba(229, 9, 20, 0.4);
+    }
+
+    .section-subtitle-aaa {
+      text-align: center;
+      font-family: 'Philosopher', serif !important; /* FONT 3: FABLE FANTASY BODY */
+      font-size: 17px;
+      font-weight: 400;
+      color: #CBD5E1;
+      max-width: 580px;
+      margin: 0 auto 50px;
+      line-height: 1.7;
+    }
+
+    .fields-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+      margin-bottom: 80px;
+    }
+
+    .field-card-aaa {
+      position: relative;
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.92) 0%, rgba(8, 11, 18, 0.97) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 36px 28px 30px;
+      overflow: hidden;
+      clip-path: polygon(
+        0 20px, 20px 0, calc(100% - 20px) 0, 100% 20px,
+        100% calc(100% - 20px), calc(100% - 20px) 100%, 20px 100%, 0 calc(100% - 20px)
+      );
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .field-card-aaa::before {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border: 1px solid rgba(255, 200, 55, 0.2);
+      pointer-events: none;
+      clip-path: polygon(
+        0 17px, 17px 0, calc(100% - 17px) 0, 100% 17px,
+        100% calc(100% - 17px), calc(100% - 17px) 100%, 17px 100%, 0 calc(100% - 17px)
+      );
+    }
+
+    .field-card-aaa::after {
+      content: '';
+      position: absolute;
+      top: -30px;
+      right: -30px;
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      filter: blur(45px);
+      opacity: 0.15;
+      pointer-events: none;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    /* CARD INDIVIDUAL COLOR FLARING & HOVER STATES */
+    .fc-memory::after  { background: #A78BFA; }
+    .fc-spatial::after { background: #38BDF8; }
+    .fc-numeric::after { background: #34D399; }
+    .fc-logic::after   { background: #FB923C; }
+
+    .fc-memory:hover  { border-color: #A78BFA; box-shadow: 0 20px 45px rgba(0,0,0,0.9), 0 0 35px rgba(167, 139, 250, 0.35); transform: translateY(-8px); }
+    .fc-spatial:hover { border-color: #38BDF8; box-shadow: 0 20px 45px rgba(0,0,0,0.9), 0 0 35px rgba(56, 189, 248, 0.35); transform: translateY(-8px); }
+    .fc-numeric:hover { border-color: #34D399; box-shadow: 0 20px 45px rgba(0,0,0,0.9), 0 0 35px rgba(52, 211, 153, 0.35); transform: translateY(-8px); }
+    .fc-logic:hover   { border-color: #FB923C; box-shadow: 0 20px 45px rgba(0,0,0,0.9), 0 0 35px rgba(251, 146, 60, 0.35); transform: translateY(-8px); }
+
+    .field-card-aaa:hover::after { opacity: 0.5; transform: scale(1.4); }
+
+    /* FONT 2 MARCELLUS FANTASY SERIF FOR BADGES & CARD HEADINGS */
+    .badge-fable {
+      font-family: 'Marcellus', serif !important; /* FONT 2: FABLE FANTASY SECONDARY */
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 20px;
+    }
+
+    .field-card-title {
+      font-family: 'Marcellus', serif !important; /* FONT 2: FABLE FANTASY SECONDARY */
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+      margin-top: 14px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    .field-card-desc {
+      font-family: 'Philosopher', serif !important; /* FONT 3: FABLE FANTASY BODY DESKRIPSI */
+      font-size: 15px;
+      font-weight: 400;
+      color: #CBD5E1;
+      line-height: 1.7;
+    }
+
+    /* VIDEO TRAILER CONTAINER STYLING */
+    .video-trailer-wrapper {
+      position: relative;
+      max-width: 900px;
+      margin: 0 auto 80px;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), 0 0 40px rgba(229, 9, 20, 0.3);
+    }
+
+    .video-poster-box {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: url('./assets/images/doc1.jpg') center/cover no-repeat;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .video-overlay-glow {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(7, 9, 14, 0.3) 0%, rgba(7, 9, 14, 0.85) 100%);
+    }
+
+    .play-btn-fable {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #E50914 0%, #800000 100%);
+      border: 2px solid var(--metallic-gold);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      cursor: pointer;
+      position: relative;
+      z-index: 3;
+      box-shadow: 0 0 30px rgba(229, 9, 20, 0.8);
+      transition: all 0.35s ease;
+      padding-left: 5px;
+    }
+
+    .play-btn-fable:hover {
+      transform: scale(1.15);
+      box-shadow: 0 0 50px rgba(255, 200, 55, 0.9);
+      color: var(--metallic-gold);
+    }
+
+    /* HISTORICAL GALLERY GRID STYLING */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+      margin-bottom: 80px;
+    }
+
+    .gallery-card-fable {
+      position: relative;
+      height: 260px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+      transition: all 0.4s ease;
+    }
+
+    .gallery-card-fable img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .gallery-card-fable:hover img {
+      transform: scale(1.08);
+    }
+
+    .gallery-card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 40%, rgba(7, 9, 14, 0.95) 100%);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .gallery-card-title {
+      font-family: 'Marcellus', serif !important;
+      font-size: 16px;
+      font-weight: 700;
+      color: #FFF;
+      margin-bottom: 4px;
+    }
+
+    .gallery-card-tag {
+      font-family: 'Marcellus', serif !important;
+      font-size: 10px;
+      color: var(--metallic-gold);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    /* FOOTER AAA GAME */
+    .footer-aaa {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(7, 9, 14, 0.95);
+      padding: 40px 24px;
+      text-align: center;
+      font-family: 'Philosopher', serif !important; /* FONT 3: KECIL */
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-top: 60px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP TRANS-GLASS NAVIGATION BAR -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="index.html" class="nav-brand">
+        <img src="./assets/images/logo_landscape.png" alt="CoD Logo">
+        <span class="nav-brand-title font-1-primary">Season 3</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="index.html" class="nav-link font-2-secondary active">Beranda</a>
+        <a href="./register/index.html" class="nav-link font-2-secondary">Pendaftaran</a>
+        <a href="./exam/lobby.html" class="nav-link font-2-secondary">Lobby Ujian</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO SECTION -->
+  <div class="hero-beam"></div>
+  <header class="container">
+    <div class="hero-section">
+      <div class="game-badge font-2-secondary">
+        <span>OFFICIAL COMPETITION PORTAL</span>
+      </div>
+
+      <img src="./assets/images/logo_landscape.png" alt="Clash of Dormitory Season 3" class="brand-logo-hero">
+
+      <h1 class="hero-title font-1-primary animate-fade-in" style="margin-top: 10px;">
+        <span class="hero-title-highlight font-1-primary" style="font-size: clamp(44px, 6.5vw, 84px); letter-spacing: 6px;">SEASON 3</span>
+      </h1>
+
+      <p class="hero-subtitle font-3-tertiary animate-fade-in">
+        Portal Resmi Pendaftaran & Penyeleksian Massal Asrama Mahasiswa. Daftarkan diri Anda dan uji ketangkasan kognitif di 4 arena utama untuk memperebutkan gelar <strong style="color: var(--metallic-gold);" class="font-2-secondary">Dormitizen of Champions</strong>.
+      </p>
+
+      <!-- FABLE ORNAMENTAL ACTION CTA GRID -->
+      <div class="fable-cta-grid animate-fade-in">
+        <!-- Register CTA Card -->
+        <div class="fable-card-frame fable-cta-card">
+          <div>
+            <span class="badge badge-fable" style="background: rgba(229, 9, 20, 0.2); color: var(--metallic-gold);">LANGKAH 1</span>
+            <h3 class="fable-cta-title font-2-secondary" style="margin-top: 10px;">Daftar Peserta Baru</h3>
+            <p class="fable-cta-desc font-3-tertiary">Isi formulir data diri, upload foto, dan dapatkan Token Unik Ujian Anda secara otomatis.</p>
+          </div>
+          <a href="./register/index.html" class="btn-fable-primary font-2-secondary">Daftar Peserta Baru</a>
+        </div>
+
+        <!-- Lobby CTA Card -->
+        <div class="fable-card-frame fable-cta-card">
+          <div>
+            <span class="badge badge-fable" style="background: rgba(255, 200, 55, 0.15); color: var(--metallic-gold);">LANGKAH 2</span>
+            <h3 class="fable-cta-title font-2-secondary" style="margin-top: 10px;">Masuk Lobby Ujian</h3>
+            <p class="fable-cta-desc font-3-tertiary">Masukkan Token unik yang telah Anda dapatkan untuk masuk ke ruang ujian dan memulai tes.</p>
+          </div>
+          <a href="./exam/lobby.html" class="btn-fable-secondary font-2-secondary">Masuk Lobby Ujian</a>
+        </div>
+      </div>
+      
+      <!-- Countdown timer Fable Frame -->
+      <div class="fable-card-frame countdown-container-fable animate-fade-in">
+        <div class="font-2-secondary" style="font-size: 12px; color: var(--metallic-gold); letter-spacing: 3px; text-transform: uppercase; font-weight: 800;">
+          GERBANG SELEKSI DIBUKA DALAM
+        </div>
+        <div id="countdown-timer">
+          <div class="countdown-grid">
+            <div class="countdown-item">
+              <span id="days" class="countdown-num">00</span>
+              <span class="countdown-unit font-2-secondary">Hari</span>
+            </div>
+            <div class="countdown-item">
+              <span id="hours" class="countdown-num">00</span>
+              <span class="countdown-unit font-2-secondary">Jam</span>
+            </div>
+            <div class="countdown-item">
+              <span id="minutes" class="countdown-num">00</span>
+              <span class="countdown-unit font-2-secondary">Menit</span>
+            </div>
+            <div class="countdown-item">
+              <span id="seconds" class="countdown-num">00</span>
+              <span class="countdown-unit font-2-secondary">Detik</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT SECTIONS -->
+  <main class="container">
+
+    <!-- 1. BIDANG UJIAN AAA ARENA -->
+    <section style="padding: 40px 0 60px;">
+      <h2 class="section-title-aaa font-1-primary">4 ARENA UJI KOGNITIF</h2>
+      <p class="section-subtitle-aaa font-3-tertiary">Setiap medan pertempuran menguji aspek ketahanan mental dan kecerdasan intelektual yang berbeda.</p>
+      
+      <div class="fields-grid">
+        <!-- Memory Card -->
+        <div class="field-card-aaa fc-memory">
+          <span class="badge badge-memory badge-fable">MEMORY</span>
+          <h3 class="field-card-title font-2-secondary">Retensi Memori</h3>
+          <p class="field-card-desc font-3-tertiary">
+            Menguji kecepatan dan ketepatan peserta dalam mengamati, mengingat informasi denah, urutan kilasan, dan teks aturan secara instan.
+          </p>
+        </div>
+        
+        <!-- Spatial Card -->
+        <div class="field-card-aaa fc-spatial">
+          <span class="badge badge-spatial badge-fable">SPATIAL</span>
+          <h3 class="field-card-title font-2-secondary">Penalaran Ruang</h3>
+          <p class="field-card-desc font-3-tertiary">
+            Menguji kemampuan visualisasi objek 3D, rotasi pola bangun, dan pemetaan struktur spasial kompleks.
+          </p>
+        </div>
+        
+        <!-- Numeric Card -->
+        <div class="field-card-aaa fc-numeric">
+          <span class="badge badge-numeric badge-fable">NUMERIC</span>
+          <h3 class="field-card-title font-2-secondary">Analisis Numerik</h3>
+          <p class="field-card-desc font-3-tertiary">
+            Menguji ketelitian hitungan cepat, deret angka kuantitatif, dan logika matematika di bawah tekanan waktu ketat.
+          </p>
+        </div>
+        
+        <!-- Logic Card -->
+        <div class="field-card-aaa fc-logic">
+          <span class="badge badge-logic badge-fable">LOGIC</span>
+          <h3 class="field-card-title font-2-secondary">Penalaran Logis</h3>
+          <p class="field-card-desc font-3-tertiary">
+            Menguji analisis silogisme, penyimpulan deduktif, dan pemecahan teka-teki logika tingkat tinggi.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. OFFICIAL VIDEO TRAILER SECTION -->
+    <section style="padding: 20px 0 60px;">
+      <h2 class="section-title-aaa font-1-primary">OFFICIAL SEASON 3 TRAILER</h2>
+      <p class="section-subtitle-aaa font-3-tertiary">Saksikan penampakan visual sinematik pertempuran kognitif dan ketegangan seleksi massal asrama.</p>
+      
+      <div class="fable-card-frame video-trailer-wrapper">
+        <div class="video-poster-box">
+          <div class="video-overlay-glow"></div>
+          <button class="play-btn-fable" onclick="alert('Trailer Video Official CoD Season 3 diputar dalam format High Definition!')">▶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. DOKUMENTASI SEASON LALU (HISTORICAL GALLERY) -->
+    <section style="padding: 20px 0 80px;">
+      <h2 class="section-title-aaa font-1-primary">DOKUMENTASI SEASON LALU</h2>
+      <p class="section-subtitle-aaa font-3-tertiary">Mengenang kembali momen-momen emas, perjuangan peserta, dan panggung kehormatan di musim sebelumnya.</p>
+      
+      <div class="gallery-grid">
+        <!-- Photo 1 (User Custom Photo) -->
+        <div class="fable-card-frame gallery-card-fable">
+          <img src="./assets/images/bg.jpeg" alt="Dokumentasi CoD Season 2">
+          <div class="gallery-card-overlay">
+            <span class="gallery-card-tag font-2-secondary">DOCUMENTATION</span>
+            <h4 class="gallery-card-title font-2-secondary">Momen Pertempuran CoD</h4>
+          </div>
+        </div>
+
+        <!-- Photo 2 -->
+        <div class="fable-card-frame gallery-card-fable">
+          <img src="./assets/images/doc2.jpg" alt="Arena Seleksi Massal">
+          <div class="gallery-card-overlay">
+            <span class="gallery-card-tag font-2-secondary">SEASON 2 — ARENA</span>
+            <h4 class="gallery-card-title font-2-secondary">Ketegangan Ujian Massal</h4>
+          </div>
+        </div>
+
+        <!-- Photo 3 -->
+        <div class="fable-card-frame gallery-card-fable">
+          <img src="./assets/images/doc3.jpg" alt="Mahkota Juara">
+          <div class="gallery-card-overlay">
+            <span class="gallery-card-tag font-2-secondary">SEASON 2 — TROPHY</span>
+            <h4 class="gallery-card-title font-2-secondary">Mahkota Champions</h4>
+          </div>
+        </div>
+
+        <!-- Photo 4 -->
+        <div class="fable-card-frame gallery-card-fable">
+          <img src="./assets/images/doc4.jpg" alt="Perayaan Kemenangan Gedung">
+          <div class="gallery-card-overlay">
+            <span class="gallery-card-tag font-2-secondary">SEASON 2 — VICTORY</span>
+            <h4 class="gallery-card-title font-2-secondary">Kehormatan Asrama</h4>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer-aaa font-3-tertiary">
+    <p>© 2026 Clash of Dormitory Season 3. All Rights Reserved. Powered by High-Performance Examination Engine.</p>
+  </footer>
+
+  <!-- Supabase Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./assets/js/supabase-client.js"></script>
+
+  <!-- Floating Ember Particles Background -->
+  <script src="./assets/js/ember-particles.js"></script>
+
+  <!-- Dynamic Timer JS Script -->
+  <script>
+    let targetDate = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+
+    async function initDynamicCountdown() {
+      // 1. Check localStorage backup first for instant load
+      const stored = localStorage.getItem('cod_exam_target_date');
+      if (stored) {
+        const d = new Date(stored);
+        if (!isNaN(d.getTime())) targetDate = d;
+      }
+
+      // 2. Fetch official date from Supabase DB via RPC
+      try {
+        if (window.db) {
+          const { data } = await db.rpc('get_system_setting', { p_key: 'exam_target_date' });
+          if (data) {
+            const fetched = new Date(data);
+            if (!isNaN(fetched.getTime())) {
+              targetDate = fetched;
+              localStorage.setItem('cod_exam_target_date', data);
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('Using local fallback for exam target date:', err);
+      }
+    }
+
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const distance = targetDate - now;
+
+      if (distance < 0) {
+        document.getElementById('days').textContent = '00';
+        document.getElementById('hours').textContent = '00';
+        document.getElementById('minutes').textContent = '00';
+        document.getElementById('seconds').textContent = '00';
+        return;
+      }
+
+      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+      document.getElementById('days').textContent = String(days).padStart(2, '0');
+      document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+      document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await initDynamicCountdown();
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+    });
+  </script>
+</body>
+</html>

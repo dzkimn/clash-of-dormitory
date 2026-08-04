@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CoD Season 3 — Challenge Portal</title>
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="../assets/css/design-tokens.css">
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <style>
+    body {
+      background: radial-gradient(circle at center, #0F141F 0%, #07090E 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: #FFF;
+      font-family: var(--font-primary);
+    }
+
+    .game-portal-card {
+      max-width: 600px;
+      width: 100%;
+      margin: 40px auto;
+      padding: 30px;
+      background: rgba(15, 20, 31, 0.95);
+      border: 1px solid var(--border-gold);
+      border-radius: 16px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(234, 179, 8, 0.15);
+      backdrop-filter: blur(10px);
+    }
+
+    /* KEYPAD STYLES */
+    .numeric-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 320px;
+      margin: 20px auto 0;
+    }
+
+    .keypad-btn {
+      padding: 16px;
+      font-size: 20px;
+      font-weight: 800;
+      font-family: var(--font-secondary);
+      background: linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      color: #FFF;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .keypad-btn:hover {
+      border-color: var(--metallic-gold);
+      color: var(--metallic-gold);
+      transform: translateY(-2px);
+    }
+
+    .keypad-btn:active {
+      transform: translateY(1px);
+    }
+
+    .keypad-btn-danger {
+      background: rgba(229, 9, 20, 0.2);
+      border-color: rgba(229, 9, 20, 0.4);
+      color: #FCA5A5;
+    }
+
+    .keypad-btn-submit {
+      background: var(--gradient-gold);
+      border-color: var(--metallic-gold);
+      color: #000;
+      grid-column: span 3;
+      padding: 14px;
+      font-size: 16px;
+      margin-top: 10px;
+    }
+
+    .answer-display-box {
+      background: rgba(0, 0, 0, 0.6);
+      border: 2px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      font-size: 32px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      color: var(--metallic-gold);
+      letter-spacing: 4px;
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      box-shadow: inset 0 2px 10px rgba(0,0,0,0.8);
+    }
+  </style>
+</head>
+<body>
+
+  <header style="text-align: center; padding: 20px 0 0;">
+    <img src="../assets/images/logo_landscape.png" alt="CoD Logo" style="height: 48px; filter: drop-shadow(0 0 12px rgba(229,9,20,0.6));">
+  </header>
+
+  <main class="game-portal-card">
+    
+    <!-- HEADER GAME INFORMATION -->
+    <div style="text-align: center; border-bottom: 1px solid var(--border-subtle); padding-bottom: 20px; margin-bottom: 24px;">
+      <span id="ch-badge" class="badge badge-numeric" style="font-size: 11px; margin-bottom: 8px; display: inline-block;">LOADING...</span>
+      <h1 id="ch-title" style="font-size: 22px; font-family: var(--font-secondary); color: #FFF; text-transform: uppercase; margin-bottom: 6px;">
+        MEMUAT GAME...
+      </h1>
+      <p style="font-size: 13px; color: var(--text-secondary);">
+        Pilih nama diri Anda di bawah, masukkan jawaban tepat, lalu klik kirim!
+      </p>
+    </div>
+
+    <!-- LOCKED / ENDED OVERLAY -->
+    <div id="game-status-notice" class="hidden" style="text-align: center; padding: 30px; background: rgba(0,0,0,0.5); border-radius: 12px; border: 1px solid var(--border-gold); margin-bottom: 20px;">
+      <div style="font-size: 40px; margin-bottom: 10px;" id="notice-icon">🔒</div>
+      <h3 id="notice-title" style="color: var(--metallic-gold); font-family: var(--font-secondary); font-size: 18px; margin-bottom: 8px;">
+        GAME INI TERKUNCI
+      </h3>
+      <p id="notice-msg" style="font-size: 13px; color: var(--text-secondary); line-height: 1.6;">
+        Harap menunggu panitia membuka game dari stage kontrol.
+      </p>
+    </div>
+
+    <!-- MAIN INTERACTIVE FORM -->
+    <form id="game-form" onsubmit="handleGameSubmit(event)">
+      
+      <!-- 1. SELECT PARTICIPANT NAME (DROPDOWN RETRIEVING ONLY SURVIVING PARTICIPANTS) -->
+      <div class="form-group" style="margin-bottom: 24px;">
+        <label for="select-participant" class="form-label" style="font-weight: bold; color: var(--metallic-gold); font-size: 13px;">
+          👤 PILIH NAMA PESERTA TERDAFTAR:
+        </label>
+        <select id="select-participant" class="select-field" required style="height: 48px; font-size: 14px; background: rgba(0,0,0,0.6); border-color: var(--border-gold);">
+          <option value="">-- Cari Nama / NIM Anda --</option>
+        </select>
+        <small style="font-size: 11px; color: var(--text-muted); display: block; margin-top: 6px;">
+          *Hanya menampilkan nama peserta yang masih bertahan di babak ini.
+        </small>
+      </div>
+
+      <!-- 2. ANSWER INPUT DISPLAY BOX -->
+      <label class="form-label" style="font-weight: bold; color: var(--metallic-gold); font-size: 13px; text-align: center; display: block;">
+        🎯 INPUT JAWABAN ANDA:
+      </label>
+      
+      <div id="answer-box" class="answer-display-box">
+        <span id="answer-text-display" style="color: var(--text-muted); font-size: 20px;">Ketik / Tekan Angka...</span>
+      </div>
+
+      <input type="hidden" id="raw-answer-input" required>
+
+      <!-- 3. CUSTOM NUMERIC KEYPAD -->
+      <div id="keypad-container" class="numeric-keypad">
+        <button type="button" class="keypad-btn" onclick="pressKey('1')">1</button>
+        <button type="button" class="keypad-btn" onclick="pressKey('2')">2</button>
+        <button type="button" class="keypad-btn" onclick="pressKey('3')">3</button>
+        <button type="button" class="keypad-btn" onclick="pressKey('4')">4</button>
+        <button type="button" class="keypad-btn" onclick="pressKey('5')">5</button>
+        <button type="button" class="keypad-btn" onclick="pressKey('6')">6</button>
+        <button type="button" class="keypad-btn" onclick="pressKey('7')">7</button>
+        <button type="button" class="keypad-btn" onclick="pressKey('8')">8</button>
+        <button type="button" class="keypad-btn" onclick="pressKey('9')">9</button>
+        <button type="button" class="keypad-btn keypad-btn-danger" onclick="clearKeypad()">C</button>
+        <button type="button" class="keypad-btn" onclick="pressKey('0')">0</button>
+        <button type="button" class="keypad-btn keypad-btn-danger" onclick="backspaceKeypad()">⌫</button>
+        
+        <button type="submit" class="keypad-btn keypad-btn-submit" id="btn-submit-game">
+          🚀 SUBMIT JAWABAN REALTIME
+        </button>
+      </div>
+
+    </form>
+
+    <!-- SUCCESS SUBMISSION OVERLAY -->
+    <div id="success-submission-card" class="hidden" style="text-align: center; padding: 40px 20px;">
+      <div style="font-size: 56px; margin-bottom: 16px;">✨</div>
+      <h2 style="font-family: var(--font-secondary); color: var(--metallic-gold); font-size: 22px; margin-bottom: 12px; text-transform: uppercase;">
+        JAWABAN TERKIRIM REAL-TIME!
+      </h2>
+      <p id="submission-summary-text" style="font-size: 14px; color: var(--text-secondary); line-height: 1.6; max-width: 480px; margin: 0 auto 20px;">
+        Jawaban Anda telah dicatat oleh server. Silakan pantau pengumuman di panggung utama!
+      </p>
+    </div>
+
+  </main>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="../assets/js/supabase-client.js"></script>
+  <script>
+    let activeChallenge = null;
+    let currentAnswer = '';
+    let startTime = Date.now();
+
+    async function initGamePortal() {
+      // 1. Get challenge_code from URL param
+      const urlParams = new URLSearchParams(window.location.search);
+      const code = urlParams.get('code');
+
+      if (!code) {
+        showStatusNotice('⚠️ KODE GAME TIDAK DITEMUKAN', 'Harap gunakan URL game resmi yang diberikan oleh panitia.', '⚠️');
+        return;
+      }
+
+      try {
+        // 2. Fetch challenge data
+        const { data: ch, error: chErr } = await db.from('challenges').select('*').eq('challenge_code', code).single();
+        if (chErr || !ch) {
+          showStatusNotice('❌ GAME TIDAK DITERBITKAN', 'Kode game ini belum terdaftar di database Supabase.', '❌');
+          return;
+        }
+
+        activeChallenge = ch;
+        document.getElementById('ch-title').textContent = ch.title;
+        document.getElementById('ch-badge').textContent = ch.is_deathmatch ? '💀 DEATHMATCH' : '🎮 MAIN CHALLENGE';
+
+        // Check status
+        if (ch.status === 'locked') {
+          showStatusNotice('🔒 GAME BELUM DIMULAI', 'Harap menunggu panitia membuka akses pengerjaan dari panggung utama.', '🔒');
+          return;
+        } else if (ch.status === 'ended') {
+          showStatusNotice('🛑 GAME TELAH DITUTUP', 'Sesi pengerjaan game ini telah berakhir dan terkunci oleh panitia.', '🛑');
+          return;
+        }
+
+        // 3. Load Active/Surviving Participants for the Dropdown
+        const { data: pList, error: pErr } = await db.rpc('get_active_challenge_participants');
+        if (pErr) throw pErr;
+
+        const selectEl = document.getElementById('select-participant');
+        selectEl.innerHTML = '<option value="">-- Cari Nama / NIM Anda --</option>';
+
+        if (!pList || !pList.length) {
+          selectEl.innerHTML = '<option value="">Tidak ada peserta aktif tersisa</option>';
+        } else {
+          pList.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = `${p.full_name} (${p.nim}) — ${p.building}`;
+            selectEl.appendChild(opt);
+          });
+        }
+
+        startTime = Date.now();
+
+      } catch (err) {
+        console.error('Init game portal error:', err);
+        showToast('Gagal memuat portal game: ' + err.message, 'error');
+      }
+    }
+
+    function showStatusNotice(title, msg, icon) {
+      document.getElementById('game-form').classList.add('hidden');
+      const notice = document.getElementById('game-status-notice');
+      document.getElementById('notice-title').textContent = title;
+      document.getElementById('notice-msg').textContent = msg;
+      document.getElementById('notice-icon').textContent = icon;
+      notice.classList.remove('hidden');
+    }
+
+    function updateAnswerDisplay() {
+      const display = document.getElementById('answer-text-display');
+      const rawInput = document.getElementById('raw-answer-input');
+      
+      rawInput.value = currentAnswer;
+      if (currentAnswer) {
+        display.textContent = currentAnswer;
+        display.style.color = 'var(--metallic-gold)';
+      } else {
+        display.textContent = 'Ketik / Tekan Angka...';
+        display.style.color = 'var(--text-muted)';
+      }
+    }
+
+    function pressKey(val) {
+      if (currentAnswer.length >= 12) return;
+      currentAnswer += val;
+      updateAnswerDisplay();
+    }
+
+    function clearKeypad() {
+      currentAnswer = '';
+      updateAnswerDisplay();
+    }
+
+    function backspaceKeypad() {
+      currentAnswer = currentAnswer.slice(0, -1);
+      updateAnswerDisplay();
+    }
+
+    async function handleGameSubmit(e) {
+      e.preventDefault();
+
+      const participantId = document.getElementById('select-participant').value;
+      if (!participantId) {
+        showToast('Harap pilih NAMA ANDA terlebih dahulu!', 'error');
+        return;
+      }
+
+      if (!currentAnswer) {
+        showToast('Harap isi JAWABAN Anda terlebih dahulu!', 'error');
+        return;
+      }
+
+      const btnSubmit = document.getElementById('btn-submit-game');
+      btnSubmit.disabled = true;
+      btnSubmit.textContent = 'Mengirim...';
+
+      try {
+        const timeTaken = Math.max(1, Math.floor((Date.now() - startTime) / 1000));
+        const isCorrect = String(currentAnswer).trim().toLowerCase() === String(activeChallenge.answer_key).trim().toLowerCase();
+
+        const payload = {
+          challenge_id: activeChallenge.id,
+          participant_id: participantId,
+          submitted_answer: currentAnswer,
+          is_correct: isCorrect,
+          time_taken_seconds: timeTaken
+        };
+
+        const { error } = await db.from('challenge_submissions').insert([payload]);
+        if (error) {
+          if (error.code === '23505') {
+            throw new Error('Anda sudah mengirimkan jawaban untuk game ini sebelumnya!');
+          }
+          throw error;
+        }
+
+        // Show success
+        document.getElementById('game-form').classList.add('hidden');
+        document.getElementById('success-submission-card').classList.remove('hidden');
+        showToast('Jawaban berhasil terkirim!', 'success');
+
+      } catch (err) {
+        console.error('Submit error:', err);
+        showToast('Gagal mengirim jawaban: ' + err.message, 'error');
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = '🚀 SUBMIT JAWABAN REALTIME';
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initGamePortal);
+  </script>
+</body>
+</html>

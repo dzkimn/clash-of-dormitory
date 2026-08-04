@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CoD Season 3 — Hasil & Ranking</title>
+  
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="../assets/css/design-tokens.css">
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body>
+
+  <!-- ADMIN GRID LAYOUT -->
+  <div class="admin-layout">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="sidebar-logo">CoD S3 Admin</span>
+        <span class="sidebar-subtitle">Control Center</span>
+      </div>
+      <nav class="nav-menu">
+        <button class="nav-btn" onclick="location.href='dashboard.html'">Monitor Realtime</button>
+        <button class="nav-btn" onclick="location.href='questions.html'">Babak 1 (4 Pilar)</button>
+        <button class="nav-btn" onclick="location.href='challenges.html'">🎮 Game & Kunci Jawaban</button>
+        <button class="nav-btn" onclick="location.href='bracket-manager.html'">🏆 Bracket & Eliminasi</button>
+        <button class="nav-btn" onclick="location.href='participants.html'">Daftar Peserta</button>
+        <button class="nav-btn active" onclick="location.href='results.html'">Hasil & Ranking</button>
+        <button class="nav-btn" onclick="location.href='cast-reveal.html'">Cast Reveal</button>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="btn btn-secondary" style="width: 100%;" id="btn-logout">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="admin-main">
+      <header class="admin-header">
+        <div class="admin-title">
+          <h1>Papan Hasil & Ranking</h1>
+          <p>Daftar skor akumulasi peserta per gedung asrama dan pemilihan spesialis</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button class="btn btn-secondary" onclick="exportCSV()">Export CSV</button>
+          <button class="btn btn-primary" onclick="recalculateBuildingRanks()">Kalkulasi Ulang Rank</button>
+        </div>
+      </header>
+
+      <!-- FILTERS -->
+      <section class="admin-action-bar card" style="margin-bottom: var(--space-6);">
+        <div style="display: flex; gap: var(--space-3); flex-wrap: wrap; width: 100%;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="filter-res-building" class="form-label" style="font-size: 11px;">Filter Asrama</label>
+            <select id="filter-res-building" class="select-field" style="width: 180px;" onchange="renderResultsTable()">
+              <option value="">Semua Gedung</option>
+              <!-- Populated by JS -->
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="filter-specialist" class="form-label" style="font-size: 11px;">Filter Spesialis</label>
+            <select id="filter-specialist" class="select-field" style="width: 180px;" onchange="renderResultsTable()">
+              <option value="">Semua Status</option>
+              <option value="specialist">Spesialis Saja</option>
+              <option value="cast">Top 4 (Cast) Saja</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom: 0; margin-left: auto; width: 240px;">
+            <label for="search-results" class="form-label" style="font-size: 11px;">Cari Peserta</label>
+            <input type="text" id="search-results" class="input-field" placeholder="Cari nama/NIM..." oninput="renderResultsTable()">
+          </div>
+        </div>
+      </section>
+
+      <!-- RESULTS LIST -->
+      <section class="card animate-fade-in">
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Rank Asrama</th>
+                <th>Nama Lengkap</th>
+                <th>NIM</th>
+                <th>Asrama</th>
+                <th>Memory</th>
+                <th>Spatial</th>
+                <th>Numeric</th>
+                <th>Logic</th>
+                <th>Skor Total</th>
+                <th>Waktu Tempuh ⏱️</th>
+                <th>Spesialis Pilihan</th>
+                <th>Tindakan Spesialis</th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody">
+              <tr>
+                <td colspan="11" style="text-align: center; color: var(--text-muted);">Memuat hasil ujian...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <!-- MODAL SPECIALIST FORM -->
+  <div class="modal-overlay" id="specialist-modal">
+    <div class="modal" style="max-width: 400px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Setting Spesialis Rahasia</h2>
+        <button class="btn-copy" onclick="closeSpecialistModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="specialist-form">
+          <input type="hidden" id="spec-result-id">
+          <p style="margin-bottom: var(--space-4); font-size: var(--text-sm);">
+            Pilih spesialisasi bidang rahasia untuk peserta <strong id="spec-participant-name">Peserta</strong>. Hanya akan terlihat di dashboard admin.
+          </p>
+          
+          <div class="form-group" style="display: flex; flex-direction: row; gap: 8px; align-items: center;">
+            <input type="checkbox" id="spec-enabled" style="width: auto;">
+            <label for="spec-enabled" class="form-label" style="margin-bottom: 0; font-weight: bold;">Terpilih Sebagai Spesialis</label>
+          </div>
+
+          <div class="form-group">
+            <label for="spec-field" class="form-label">Bidang Spesialisasi</label>
+            <select id="spec-field" class="select-field">
+              <option value="Memory Specialist">Memory Specialist</option>
+              <option value="Spatial Specialist">Spatial Specialist</option>
+              <option value="Numeric Specialist">Numeric Specialist</option>
+              <option value="Logic Specialist">Logic Specialist</option>
+            </select>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeSpecialistModal()">Batal</button>
+        <button class="btn btn-primary" onclick="saveSpecialistSetting()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="../assets/js/supabase-client.js"></script>
+  
+  <script>
+    // Security check
+    async function checkAdminAuth() {
+      const { data: { session } } = await db.auth.getSession();
+      if (!session) {
+        window.location.href = 'login.html';
+      }
+    }
+    checkAdminAuth();
+
+    // Sign out logic
+    document.getElementById('btn-logout').addEventListener('click', async () => {
+      await db.auth.signOut();
+      window.location.href = 'login.html';
+    });
+
+    let rawResults = [];
+
+    // Populate Gedung filter
+    const selectGedung = document.getElementById('filter-res-building');
+    BUILDINGS.forEach(b => {
+      const opt = document.createElement('option');
+      opt.value = b;
+      opt.textContent = b;
+      selectGedung.appendChild(opt);
+    });
+
+    /**
+     * Load rankings
+     */
+    async function loadResultsData() {
+      try {
+        let resultsData = null;
+        
+        // 1. Try fast direct table query
+        const { data: directData, error: directErr } = await db
+          .from('results')
+          .select('*, participant:participants(*), session:exam_sessions(duration_seconds, started_at, submitted_at)');
+
+        if (!directErr && directData && directData.length > 0) {
+          resultsData = directData.map(r => {
+            let dur = 0;
+            if (r.session) {
+              dur = r.session.duration_seconds || 0;
+              if (!dur && r.session.submitted_at && r.session.started_at) {
+                dur = Math.floor((new Date(r.session.submitted_at) - new Date(r.session.started_at)) / 1000);
+              }
+            }
+            return {
+              ...r,
+              duration_seconds: dur
+            };
+          });
+        } else {
+          // 2. Fallback to RPC
+          const { data: rpcData, error: rpcErr } = await db.rpc('get_admin_results_data');
+          if (rpcErr) throw rpcErr;
+          resultsData = rpcData || [];
+        }
+        
+        rawResults = resultsData || [];
+        calculateOnTheFlyRankings();
+        renderResultsTable();
+
+      } catch (err) {
+        console.error('Error loading results:', err);
+        showToast('Gagal memuat hasil: ' + err.message, 'error');
+        const tbody = document.getElementById('results-tbody');
+        if (tbody) {
+          tbody.innerHTML = `<tr><td colspan="12" style="text-align: center; color: var(--color-danger-text);">Belum ada data hasil ujian yang masuk ke database.</td></tr>`;
+        }
+      }
+    } 
+    
+    function formatDuration(sec) {
+      if (!sec || sec <= 0) return '<span style="color: var(--text-muted); font-size: 11px;">-</span>';
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      if (m >= 60) {
+        const h = Math.floor(m / 60);
+        const remM = m % 60;
+        return `<span style="font-family: var(--font-mono); font-size: 12px; color: var(--metallic-gold); font-weight: bold;">${h}j ${remM}m</span>`;
+      }
+      return `<span style="font-family: var(--font-mono); font-size: 12px; color: var(--metallic-gold); font-weight: bold;">${m}m ${s}s</span>`;
+    }
+
+    /**
+     * Group by building, sort, and calculate rank positions on-the-fly (with Speed Tie-Breaker)
+     */
+    function calculateOnTheFlyRankings() {
+      // Group by building
+      const buildingGroups = {};
+      rawResults.forEach(r => {
+        const building = r.participant ? r.participant.building : 'Gedung Lain';
+        if (!buildingGroups[building]) {
+          buildingGroups[building] = [];
+        }
+        buildingGroups[building].push(r);
+      });
+
+      // Sort by score_total (DESC), tie-breaker by duration_seconds (ASC - faster wins!)
+      Object.keys(buildingGroups).forEach(building => {
+        buildingGroups[building].sort((a, b) => {
+          if (b.score_total !== a.score_total) return b.score_total - a.score_total;
+          return (a.duration_seconds || 99999) - (b.duration_seconds || 99999);
+        });
+        buildingGroups[building].forEach((r, index) => {
+          r.calculated_rank = index + 1;
+        });
+      });
+    }
+
+    /**
+     * Render the UI table
+     */
+    function renderResultsTable() {
+      const selectedBuilding = document.getElementById('filter-res-building').value;
+      const filterSpecialist = document.getElementById('filter-specialist').value;
+      const search = document.getElementById('search-results').value.toLowerCase().trim();
+
+      const tbody = document.getElementById('results-tbody');
+      tbody.innerHTML = '';
+
+      let filtered = [...rawResults];
+
+      // Filter by building
+      if (selectedBuilding) {
+        filtered = filtered.filter(r => r.participant && r.participant.building === selectedBuilding);
+      }
+
+      // Filter by specialist
+      if (filterSpecialist === 'specialist') {
+        filtered = filtered.filter(r => r.is_specialist_pick);
+      } else if (filterSpecialist === 'cast') {
+        filtered = filtered.filter(r => r.calculated_rank <= 4);
+      }
+
+      // Search keyword
+      if (search) {
+        filtered = filtered.filter(r => 
+          r.participant && (
+            r.participant.full_name.toLowerCase().includes(search) ||
+            r.participant.nim.toLowerCase().includes(search)
+          )
+        );
+      }
+
+      // Final sort order logic (by building then by rank)
+      filtered.sort((a, b) => {
+        const bA = a.participant ? a.participant.building : '';
+        const bB = b.participant ? b.participant.building : '';
+        if (bA !== bB) return bA.localeCompare(bB);
+        return a.calculated_rank - b.calculated_rank;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="12" style="text-align: center; color: var(--text-muted);">Tidak ada hasil untuk filter ini.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(r => {
+        const p = r.participant;
+        if (!p) return;
+
+        const tr = document.createElement('tr');
+        
+        // Highlight Top 4 (Cast)
+        const isCast = r.calculated_rank <= 4;
+        if (isCast) {
+          tr.className = 'is-cast';
+        }
+
+        // Specialist tag display
+        const specLabel = r.is_specialist_pick 
+          ? `<span class="badge badge-numeric" style="font-size:10px;">🌟 ${r.specialist_field}</span>`
+          : '<span style="color: var(--text-muted); font-size:11px;">-</span>';
+
+        tr.innerHTML = `
+          <td style="text-align: center; font-weight: bold;">Rank ${r.calculated_rank}</td>
+          <td><strong>${p.full_name}</strong></td>
+          <td><code>${p.nim}</code></td>
+          <td>${p.building}</td>
+          <td>${r.score_memory}</td>
+          <td>${r.score_spatial}</td>
+          <td>${r.score_numeric}</td>
+          <td>${r.score_logic}</td>
+          <td style="font-family: var(--font-mono); font-weight: bold; color: var(--gold);">${r.score_total}</td>
+          <td>${formatDuration(r.duration_seconds)}</td>
+          <td>${specLabel}</td>
+          <td>
+            <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 11px;" onclick="openSpecialistModal('${r.id}', '${p.full_name}', ${r.is_specialist_pick}, '${r.specialist_field || ''}')">
+              Set Spesialis
+            </button>
+          </td>
+        `;
+        
+        tbody.appendChild(tr);
+      });
+    }
+
+    /**
+     * Recalculate ranks and save them to Supabase database results table
+     */
+    async function recalculateBuildingRanks() {
+      showToast('Menghitung ulang ranking di database...', 'info');
+      try {
+        // Group raw results to process ranks
+        const buildingGroups = {};
+        rawResults.forEach(r => {
+          const building = r.participant ? r.participant.building : 'Other';
+          if (!buildingGroups[building]) buildingGroups[building] = [];
+          buildingGroups[building].push(r);
+        });
+
+        // Run batch updates
+        for (const building of Object.keys(buildingGroups)) {
+          const list = buildingGroups[building];
+          list.sort((a, b) => b.score_total - a.score_total);
+          
+          for (let i = 0; i < list.length; i++) {
+            const r = list[i];
+            const rank = i + 1;
+            const isCast = rank <= 4;
+            
+            // Save rank & is_cast_selected into DB
+            await db
+              .from('results')
+              .update({ 
+                rank_in_building: rank,
+                is_cast_selected: isCast
+              })
+              .eq('id', r.id);
+          }
+        }
+
+        showToast('Ranking database berhasil diperbarui!', 'success');
+        loadResultsData();
+
+      } catch (err) {
+        showToast('Gagal kalkulasi ranking: ' + err.message, 'error');
+      }
+    }
+
+    /**
+     * Export spreadsheet CSV
+     */
+    function exportCSV() {
+      if (!rawResults.length) {
+        showToast('Tidak ada data hasil untuk diexport.', 'warning');
+        return;
+      }
+      
+      let csvContent = "data:text/csv;charset=utf-8,";
+      csvContent += "Rank,Gedung,Nama Peserta,NIM,Major,Score Memory,Score Spatial,Score Numeric,Score Logic,Score Total,Cast Selected,Spesialis,Spesialis Field\n";
+      
+      rawResults.sort((a,b) => {
+        const bA = a.participant ? a.participant.building : '';
+        const bB = b.participant ? b.participant.building : '';
+        if (bA !== bB) return bA.localeCompare(bB);
+        return a.calculated_rank - b.calculated_rank;
+      });
+
+      rawResults.forEach(r => {
+        const p = r.participant;
+        if (!p) return;
+        
+        const isCast = r.calculated_rank <= 4 ? "YA" : "TIDAK";
+        const isSpec = r.is_specialist_pick ? "YA" : "TIDAK";
+        const specField = r.specialist_field || "-";
+        
+        csvContent += `${r.calculated_rank},${p.building},"${p.full_name}",${p.nim},"${p.major}",${r.score_memory},${r.score_spatial},${r.score_numeric},${r.score_logic},${r.score_total},${isCast},${isSpec},"${specField}"\n`;
+      });
+      
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", "Ranking_CoD_Season3.csv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('CSV diunduh!', 'success');
+    }
+
+    /**
+     * Specialist Modal Actions
+     */
+    function openSpecialistModal(resultId, name, isSpec, field) {
+      document.getElementById('spec-result-id').value = resultId;
+      document.getElementById('spec-participant-name').textContent = name;
+      document.getElementById('spec-enabled').checked = !!isSpec;
+      if (field) {
+        document.getElementById('spec-field').value = field;
+      }
+      
+      document.getElementById('specialist-modal').classList.add('active');
+    }
+
+    function closeSpecialistModal() {
+      document.getElementById('specialist-modal').classList.remove('active');
+    }
+
+    async function saveSpecialistSetting() {
+      const id = document.getElementById('spec-result-id').value;
+      const isSpec = document.getElementById('spec-enabled').checked;
+      const field = document.getElementById('spec-field').value;
+
+      try {
+        const { error } = await db
+          .from('results')
+          .update({
+            is_specialist_pick: isSpec,
+            specialist_field: isSpec ? field : null
+          })
+          .eq('id', id);
+
+        if (error) throw error;
+        showToast('Pengaturan spesialis berhasil disimpan!', 'success');
+        closeSpecialistModal();
+        loadResultsData();
+      } catch (err) {
+        showToast('Gagal menyimpan spesialis: ' + err.message, 'error');
+      }
+    }
+
+    // Trigger initial load
+    window.addEventListener('DOMContentLoaded', loadResultsData);
+  </script>
+</body>
+</html>

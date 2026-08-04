@@ -1,0 +1,219 @@
+/* ============================================================
+   CLASH OF DORMITORY SEASON 3 — DESIGN TOKENS
+   assets/css/design-tokens.css
+   
+   CARA PAKAI: Import file ini sebagai PERTAMA di semua CSS.
+   @import url('./design-tokens.css');
+   ============================================================ */
+
+/* ──────────────────────────────────────────────────────────
+   1. IMPORT GOOGLE FONTS — AAA Game Fable Fantasy Typography
+   ────────────────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Marcellus&family=Philosopher:ital,wght@0,400;0,700;1,400&family=Fira+Code:wght@400;500&display=swap');
+
+/* ──────────────────────────────────────────────────────────
+   2. WARNA — AAA Game Fantasy Dark Mode
+   ────────────────────────────────────────────────────────── */
+:root {
+  /* Background layers AAA Game */
+  --bg-base:        #07090E;    /* Obsidian Deep Base */
+  --bg-surface:     #0F141F;    /* Dark Glass Surface */
+  --bg-elevated:    #171E2C;    /* Elevated Card Surface */
+  --bg-hover:       #212B3E;    /* Hover State */
+
+  /* Border & Accents */
+  --border-subtle:  rgba(255, 255, 255, 0.1); /* Fine Glass Border */
+  --border-gold:    rgba(229, 9, 20, 0.4);    /* Gilded Red Border */
+  --border-active:  #E50914;
+
+  /* Red Crimson & Gold Accents — AAA Game Fable Palette */
+  --gold:           #E50914;    /* Crimson Red Primary */
+  --metallic-gold:  #FFC837;    /* Gilded Crown Gold */
+  --gold-dim:       #8B0000;    /* Dark Crimson Flame */
+  --gold-glow:      rgba(229, 9, 20, 0.5);
+  --gold-faint:     rgba(229, 9, 20, 0.1);
+
+  /* Gradients */
+  --gradient-crimson: linear-gradient(135deg, #E50914 0%, #800000 100%);
+  --gradient-gold:    linear-gradient(135deg, #FFC837 0%, #FF8008 100%);
+  --gradient-dark:    linear-gradient(180deg, rgba(15, 20, 31, 0.85) 0%, rgba(7, 9, 14, 0.96) 100%);
+
+  /* Typography Hierarchy — Fable AAA Dark Fantasy Inspired */
+  --font-premier:   'Cinzel Decorative', serif; /* FONT 1: Premier Titles (SEASON 3, ARENA) */
+  --font-secondary: 'Marcellus', serif;         /* FONT 2: Fable Badges & Headings (MEMORY, Badges, Card Headings) */
+  --font-tertiary:  'Philosopher', serif;       /* FONT 3: Fable RPG Quest Log Body Text & Descriptions */
+
+  --font-cinzel:    'Cinzel Decorative', serif;
+  --font-heading:   'Marcellus', serif;
+  --font-body:      'Philosopher', serif;
+
+  /* Teks */
+  --text-primary:   #F3F4F6;    /* Teks utama */
+  --text-secondary: #9CA3AF;    /* Teks sekunder */
+  --text-muted:     #4B5563;    /* Placeholder, disabled */
+  --text-inverse:   #07090E;
+
+  /* Warna per bidang ujian */
+  --color-memory:   #8B5CF6;    /* Violet — Memory */
+  --color-memory-dim: rgba(139, 92, 246, 0.2);
+  --color-spatial:  #06B6D4;    /* Cyan — Spatial */
+  --color-spatial-dim: rgba(6, 182, 212, 0.2);
+  --color-numeric:  #F97316;    /* Ember — Numeric */
+  --color-numeric-dim: rgba(249, 115, 22, 0.2);
+  --color-logic:    #10B981;    /* Emerald — Logic */
+  --color-logic-dim: rgba(16, 185, 129, 0.2);
+
+  /* Status colors */
+  --color-success:  #059669;
+  --color-warning:  #D97706;
+  --color-danger:   #DC2626;
+  --color-info:     #2563EB;
+
+  --color-success-text: #10B981;
+  --color-warning-text: #F59E0B;
+  --color-danger-text:  #EF4444;
+  --color-info-text:    #3B82F6;
+}
+
+/* ──────────────────────────────────────────────────────────
+   3. TIPOGRAFI
+   ────────────────────────────────────────────────────────── */
+:root {
+  --font-heading:   'Outfit', sans-serif;
+  --font-body:      'Inter', sans-serif;
+  --font-mono:      'Fira Code', monospace;
+
+  /* Font sizes */
+  --text-xs:    0.75rem;     /* 12px */
+  --text-sm:    0.875rem;    /* 14px */
+  --text-base:  1rem;        /* 16px */
+  --text-lg:    1.125rem;    /* 18px */
+  --text-xl:    1.25rem;     /* 20px */
+  --text-2xl:   1.5rem;      /* 24px */
+  --text-3xl:   1.875rem;    /* 30px */
+  --text-4xl:   2.25rem;     /* 36px */
+  --text-5xl:   3rem;        /* 48px */
+  --text-6xl:   3.75rem;     /* 60px */
+
+  /* Line heights */
+  --leading-tight:  1.25;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.75;
+
+  /* Font weights */
+  --fw-light:   300;
+  --fw-regular: 400;
+  --fw-medium:  500;
+  --fw-semibold: 600;
+  --fw-bold:    700;
+  --fw-extrabold: 800;
+  --fw-black:   900;
+}
+
+/* ──────────────────────────────────────────────────────────
+   4. SPACING SCALE
+   ────────────────────────────────────────────────────────── */
+:root {
+  --space-1:   0.25rem;   /* 4px */
+  --space-2:   0.5rem;    /* 8px */
+  --space-3:   0.75rem;   /* 12px */
+  --space-4:   1rem;      /* 16px */
+  --space-5:   1.25rem;   /* 20px */
+  --space-6:   1.5rem;    /* 24px */
+  --space-8:   2rem;      /* 32px */
+  --space-10:  2.5rem;    /* 40px */
+  --space-12:  3rem;      /* 48px */
+  --space-16:  4rem;      /* 64px */
+  --space-20:  5rem;      /* 80px */
+  --space-24:  6rem;      /* 96px */
+}
+
+/* ──────────────────────────────────────────────────────────
+   5. BORDER RADIUS
+   ────────────────────────────────────────────────────────── */
+:root {
+  --radius-sm:   4px;
+  --radius-md:   8px;
+  --radius-lg:   12px;
+  --radius-xl:   16px;
+  --radius-2xl:  24px;
+  --radius-full: 9999px;
+}
+
+/* ──────────────────────────────────────────────────────────
+   6. SHADOW & GLOW
+   ────────────────────────────────────────────────────────── */
+:root {
+  --shadow-sm:   0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md:   0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-lg:   0 8px 32px rgba(0, 0, 0, 0.6);
+  --shadow-xl:   0 16px 48px rgba(0, 0, 0, 0.7);
+
+  /* Red glow untuk elemen penting */
+  --glow-gold:   0 0 20px rgba(229, 9, 20, 0.5),
+                 0 0 60px rgba(229, 9, 20, 0.2);
+
+  /* Glow per bidang */
+  --glow-memory:  0 0 20px rgba(124, 93, 250, 0.4);
+  --glow-spatial: 0 0 20px rgba(27, 172, 240, 0.4);
+  --glow-numeric: 0 0 20px rgba(249, 115, 22, 0.4);
+  --glow-logic:   0 0 20px rgba(34, 197, 94, 0.4);
+}
+
+/* ──────────────────────────────────────────────────────────
+   7. TRANSITION & ANIMATION
+   ────────────────────────────────────────────────────────── */
+:root {
+  --transition-fast:   150ms ease;
+  --transition-normal: 250ms ease;
+  --transition-slow:   400ms ease;
+  --transition-spring: 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ──────────────────────────────────────────────────────────
+   8. Z-INDEX LAYERS
+   ────────────────────────────────────────────────────────── */
+:root {
+  --z-base:     0;
+  --z-above:    10;
+  --z-dropdown: 100;
+  --z-sticky:   200;
+  --z-overlay:  500;
+  --z-modal:    600;
+  --z-toast:    700;
+  --z-flash:    900;    /* Flash Memory slide — paling atas */
+  --z-timer:    800;    /* Global timer — selalu terlihat */
+}
+
+/* ──────────────────────────────────────────────────────────
+   9. LAYOUT
+   ────────────────────────────────────────────────────────── */
+:root {
+  --max-width-content: 1280px;
+  --max-width-exam:    900px;    /* Lebar halaman ujian */
+  --max-width-admin:   1400px;
+  --sidebar-width:     280px;
+}
+
+/* ──────────────────────────────────────────────────────────
+   10. GLASSMORPHISM UTILITY
+   ────────────────────────────────────────────────────────── */
+:root {
+  --glass-bg:     rgba(22, 27, 34, 0.7);
+  --glass-border: rgba(48, 54, 61, 0.8);
+  --glass-blur:   backdrop-filter: blur(16px);
+}
+
+/* ──────────────────────────────────────────────────────────
+   11. GEDUNG ASRAMA — DATA REFERENSI
+   Digunakan di JS: const BUILDINGS = JSON.parse('...')
+   ────────────────────────────────────────────────────────── */
+/*
+  BUILDINGS = [
+    "Gedung 1",  "Gedung 2",  "Gedung 3",  "Gedung 4",
+    "Gedung 5",  "Gedung 6",  "Gedung 7",  "Gedung 8",
+    "Gedung 9",  "Gedung 10", "Gedung 11", "Gedung 12",
+    "Gedung A",  "Gedung B",  "Gedung C",  "Gedung D",
+    "Gedung E",  "Gedung F"
+  ]
+*/

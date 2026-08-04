@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CoD Season 3 — Kelola Challenge & Kunci Jawaban</title>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="../assets/css/design-tokens.css">
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <style>
+    .game-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .challenge-status-badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+
+    .status-locked {
+      background: rgba(148, 163, 184, 0.2);
+      color: #94A3B8;
+      border: 1px solid #64748B;
+    }
+
+    .status-active {
+      background: rgba(34, 197, 94, 0.2);
+      color: #4ADE80;
+      border: 1px solid #22C55E;
+    }
+
+    .status-ended {
+      background: rgba(239, 68, 68, 0.2);
+      color: #FCA5A5;
+      border: 1px solid #EF4444;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ADMIN GRID LAYOUT -->
+  <div class="admin-layout">
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-brand"
+        style="display: flex; align-items: center; gap: 10px; padding: 15px 20px; border-bottom: 1px solid var(--border-subtle);">
+        <img src="../assets/images/logo_landscape.png" alt="CoD Logo"
+          style="height: 32px; width: auto; object-fit: contain; filter: drop-shadow(0 0 8px rgba(229,9,20,0.6));">
+        <div>
+          <span class="sidebar-logo" style="font-size: 15px; font-weight: 800; display: block; line-height: 1;">Season 3
+            Admin</span>
+          <span class="sidebar-subtitle" style="font-size: 11px; color: var(--text-secondary);">Control Center</span>
+        </div>
+      </div>
+      <nav class="nav-menu">
+        <button class="nav-btn" onclick="location.href='dashboard.html'">Monitor Realtime</button>
+        <button class="nav-btn" onclick="location.href='questions.html'">Babak 1 (4 Pilar)</button>
+        <button class="nav-btn active" onclick="location.href='challenges.html'">🎮 Game & Kunci Jawaban</button>
+        <button class="nav-btn" onclick="location.href='bracket-manager.html'">🏆 Bracket & Eliminasi</button>
+        <button class="nav-btn" onclick="location.href='participants.html'">Daftar Peserta</button>
+        <button class="nav-btn" onclick="location.href='results.html'">Hasil & Ranking</button>
+        <button class="nav-btn" onclick="location.href='cast-reveal.html'">Cast Reveal</button>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="btn btn-secondary" style="width: 100%;" id="btn-logout">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="admin-main">
+      <header class="admin-header">
+        <div class="admin-title">
+          <h1>Kelola Challenge & Kunci Jawaban</h1>
+          <p>Atur kunci jawaban rahasia, status aktif game, dan kuota pemenang tiap babak</p>
+        </div>
+        <button class="btn btn-primary" onclick="openCreateChallengeModal()">+ Tambah Game / Challenge Baru</button>
+      </header>
+
+      <!-- GAME LIST SECTION -->
+      <section class="card animate-fade-in">
+        <h2
+          style="font-size: 16px; color: var(--metallic-gold); font-family: var(--font-secondary); margin-bottom: 16px;">
+          🎮 DAFTAR CHALLENGE & DEATHMATCH SESI UJIAN
+        </h2>
+        <div class="game-card-grid" id="challenges-grid-container">
+          <div style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 40px;">
+            Memuat daftar game...
+          </div>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <!-- MODAL CREATE/EDIT CHALLENGE -->
+  <div class="modal-overlay hidden" id="challenge-modal">
+    <div class="modal card" style="max-width: 500px;">
+      <h3 id="modal-title"
+        style="color: var(--metallic-gold); font-family: var(--font-secondary); margin-bottom: 16px;">Tambah Challenge
+        Baru</h3>
+      <form id="challenge-form" onsubmit="saveChallenge(event)">
+        <input type="hidden" id="ch-id">
+
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label class="form-label">Kode Unik Game (Slug URL)</label>
+          <input type="text" id="ch-code" class="input-field" placeholder="contoh: ch1_main atau ch1_dm" required>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label class="form-label">Nama Game / Challenge</label>
+          <input type="text" id="ch-title" class="input-field" placeholder="contoh: Challenge 1 — Sandi Angka" required>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label class="form-label">Tipe Game / Mode Input</label>
+          <select id="ch-game-type" class="select-field" required>
+            <option value="numeric_keypad">Numeric Keypad (Jawaban Angka / Kode)</option>
+            <option value="text_code">Text Box (Sandi Kata / Kalimat)</option>
+            <option value="choice">Pilihan Ganda (A, B, C, D)</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label class="form-label">Kunci Jawaban Rahasia Admin</label>
+          <input type="text" id="ch-answer-key" class="input-field"
+            placeholder="Kunci jawaban tepat (Case-sensitive / Angka)" required>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label class="form-label">Kuota Maksimal Lolos (Top N Tercepat)</label>
+          <input type="number" id="ch-max-winners" class="input-field" value="5" min="1" required>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 20px;">
+          <label class="form-label">Mode Deathmatch?</label>
+          <select id="ch-is-dm" class="select-field">
+            <option value="false">Tidak (Main Game Biasa)</option>
+            <option value="true">Ya (Game Deathmatch Penentuan)</option>
+          </select>
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closeChallengeModal()">Batal</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-ch">Simpan Game</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="../assets/js/supabase-client.js"></script>
+  <script>
+    let allChallenges = [];
+
+    async function checkAdminAuth() {
+      try {
+        const { data: { session } } = await db.auth.getSession();
+        if (!session) console.warn('Admin running in test mode.');
+      } catch (e) { console.warn('Auth check note:', e); }
+    }
+    checkAdminAuth();
+
+    document.getElementById('btn-logout').addEventListener('click', async () => {
+      await db.auth.signOut();
+      window.location.href = 'login.html';
+    });
+
+    async function ensureSeedChallenges() {
+      try {
+        const { data: existing } = await db.from('challenges').select('id').eq('challenge_code', 'numerical_odyssey');
+        if (!existing || existing.length === 0) {
+          await db.from('challenges').insert([{
+            challenge_code: 'numerical_odyssey',
+            title: 'Numerical Odyssey',
+            game_type: 'numeric_keypad',
+            answer_key: '24',
+            max_winners: 5,
+            is_deathmatch: false,
+            status: 'active'
+          }]);
+        }
+      } catch (err) {
+        console.warn('Seed challenge note:', err);
+      }
+    }
+
+    async function loadChallenges() {
+      const container = document.getElementById('challenges-grid-container');
+      try {
+        await ensureSeedChallenges();
+
+        const { data, error } = await db.from('challenges').select('*').order('created_at', { ascending: true });
+        if (error) throw error;
+
+        allChallenges = data || [];
+        container.innerHTML = '';
+
+        if (!allChallenges.length) {
+          container.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 40px;">Belum ada game/challenge terdaftar. Klik "+ Tambah Game Baru" di atas.</div>`;
+          return;
+        }
+
+        allChallenges.forEach(ch => {
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.style.cssText = 'background: rgba(15, 20, 31, 0.8); border: 1px solid var(--border-gold); position: relative;';
+
+          let statusBadgeClass = 'status-locked';
+          if (ch.status === 'active') statusBadgeClass = 'status-active';
+          else if (ch.status === 'ended') statusBadgeClass = 'status-ended';
+
+          const dmTag = ch.is_deathmatch
+            ? `<span class="badge badge-numeric" style="font-size:10px; background: rgba(229,9,20,0.2); color:#FCA5A5;">💀 DEATHMATCH</span>`
+            : `<span class="badge badge-spatial" style="font-size:10px;">🎮 MAIN GAME</span>`;
+
+          const gameUrl = ch.challenge_code === 'numerical_odyssey'
+            ? '../challenges/numerical-odyssey/index.html'
+            : `../challenges/game.html?code=${ch.challenge_code}`;
+
+          const modeTag = ch.competition_mode === 'team'
+            ? `<span style="color: var(--metallic-gold); font-weight: bold;">👥 KELOMPOK / TIM</span>`
+            : `<span style="color: #38BDF8; font-weight: bold;">👤 INDIVIDU</span>`;
+
+          card.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+              <div>
+                ${dmTag}
+                <h3 style="color: #FFF; font-family: var(--font-secondary); font-size: 16px; margin-top: 6px;">${ch.title}</h3>
+                <code style="font-size: 11px; color: var(--metallic-gold);">${ch.challenge_code}</code>
+              </div>
+              <span class="challenge-status-badge ${statusBadgeClass}">${ch.status.toUpperCase()}</span>
+            </div>
+
+            <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.6;">
+              <div>🏆 Mode Tipe: ${modeTag}</div>
+              <div>🔑 Kunci Jawaban: <strong style="color: #FFF;">${ch.answer_key || '-'}</strong></div>
+              <div>⚡ Kuota Lolos: <strong style="color: var(--metallic-gold);">${ch.max_winners} Tercepat</strong></div>
+              <div>🔗 Web App Link: <a href="${gameUrl}" target="_blank" style="color: var(--metallic-gold); text-decoration: underline;">${gameUrl}</a></div>
+            </div>
+
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--border-subtle); padding-top: 12px;">
+              <button class="btn btn-success" style="padding: 4px 10px; font-size: 11px;" onclick="updateGameStatus('${ch.id}', 'active')">🟢 Buka Game</button>
+              <button class="btn btn-danger" style="padding: 4px 10px; font-size: 11px;" onclick="updateGameStatus('${ch.id}', 'ended')">🔴 Kunci Game</button>
+              <button class="btn btn-secondary" style="padding: 4px 10px; font-size: 11px;" onclick="location.href='teams.html'">👥 Kelola Kelompok</button>
+              <button class="btn btn-secondary" style="padding: 4px 10px; font-size: 11px; margin-left: auto;" onclick="openEditChallengeModal('${ch.id}')">✏️ Edit Kunci</button>
+              <button class="btn btn-danger" style="padding: 4px 8px; font-size: 11px; background: transparent; border: 1px solid var(--color-danger);" onclick="deleteChallenge('${ch.id}', '${ch.title}')">🗑️</button>
+            </div>
+          `;
+
+          container.appendChild(card);
+        });
+
+      } catch (err) {
+        console.error('Load challenges error:', err);
+        showToast('Gagal memuat daftar game: ' + err.message, 'error');
+      }
+    }
+
+    async function updateGameStatus(id, newStatus) {
+      try {
+        const { error } = await db.from('challenges').update({ status: newStatus }).eq('id', id);
+        if (error) throw error;
+        showToast(`Status game berhasil diubah menjadi ${newStatus.toUpperCase()}!`, 'success');
+        loadChallenges();
+      } catch (err) {
+        showToast('Gagal update status game: ' + err.message, 'error');
+      }
+    }
+
+    function openCreateChallengeModal() {
+      document.getElementById('modal-title').textContent = 'Tambah Challenge Baru';
+      document.getElementById('ch-id').value = '';
+      document.getElementById('challenge-form').reset();
+      const modal = document.getElementById('challenge-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('active');
+    }
+
+    function openEditChallengeModal(id) {
+      const ch = allChallenges.find(x => x.id === id);
+      if (!ch) return;
+
+      document.getElementById('modal-title').textContent = 'Edit Challenge';
+      document.getElementById('ch-id').value = ch.id;
+      document.getElementById('ch-code').value = ch.challenge_code;
+      document.getElementById('ch-title').value = ch.title;
+      document.getElementById('ch-game-type').value = ch.game_type || 'numeric_keypad';
+      document.getElementById('ch-answer-key').value = ch.answer_key || '';
+      document.getElementById('ch-max-winners').value = ch.max_winners || 5;
+      document.getElementById('ch-is-dm').value = String(ch.is_deathmatch);
+
+      const modal = document.getElementById('challenge-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('active');
+    }
+
+    function closeChallengeModal() {
+      const modal = document.getElementById('challenge-modal');
+      modal.classList.remove('active');
+      modal.classList.add('hidden');
+    }
+
+    async function saveChallenge(e) {
+      e.preventDefault();
+      const id = document.getElementById('ch-id').value;
+      const code = document.getElementById('ch-code').value.trim();
+      const title = document.getElementById('ch-title').value.trim();
+      const gameType = document.getElementById('ch-game-type').value;
+      const answerKey = document.getElementById('ch-answer-key').value.trim();
+      const maxWinners = parseInt(document.getElementById('ch-max-winners').value) || 5;
+      const isDm = document.getElementById('ch-is-dm').value === 'true';
+
+      const payload = {
+        challenge_code: code,
+        title: title,
+        game_type: gameType,
+        answer_key: answerKey,
+        max_winners: maxWinners,
+        is_deathmatch: isDm
+      };
+
+      try {
+        if (id) {
+          const { error } = await db.from('challenges').update(payload).eq('id', id);
+          if (error) {
+            // Fallback RPC if RLS blocks direct table write
+            await db.rpc('save_challenge_admin', {
+              p_id: id,
+              p_code: code,
+              p_title: title,
+              p_game_type: gameType,
+              p_answer_key: answerKey,
+              p_max_winners: maxWinners,
+              p_is_dm: isDm
+            });
+          }
+          showToast('Game berhasil diperbarui!', 'success');
+        } else {
+          const { error } = await db.from('challenges').insert([payload]);
+          if (error) {
+            // Fallback RPC if RLS blocks direct table write
+            await db.rpc('save_challenge_admin', {
+              p_code: code,
+              p_title: title,
+              p_game_type: gameType,
+              p_answer_key: answerKey,
+              p_max_winners: maxWinners,
+              p_is_dm: isDm
+            });
+          }
+          showToast('Game baru berhasil ditambahkan!', 'success');
+        }
+
+        closeChallengeModal();
+        loadChallenges();
+      } catch (err) {
+        showToast('Gagal menyimpan game: ' + err.message, 'error');
+      }
+    }
+
+    async function deleteChallenge(id, title) {
+      if (!confirm(`Hapus game "${title}"? Seluruh data jawaban peserta untuk game ini akan terhapus.`)) return;
+      try {
+        const { error } = await db.from('challenges').delete().eq('id', id);
+        if (error) throw error;
+        showToast('Game berhasil dihapus!', 'success');
+        loadChallenges();
+      } catch (err) {
+        showToast('Gagal menghapus game: ' + err.message, 'error');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', loadChallenges);
+  </script>
+</body>
+
+</html>
